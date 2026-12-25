@@ -20,6 +20,10 @@
 #         (scripts/verify_checkpoints.py writes registries/checkpoint_lock.json and refuses any
 #         later mismatch).
 
+# Loader fields (2026-12-25): model_type = transformers architecture; input_normalize = per-utterance zero
+# mean / unit variance; architecture = config overrides used by `trace --random-init`. Entries without
+# model_type cannot be loaded. fairseq entries need a local conversion to the transformers format.
+
 schema_version: 1
 checked_on: "2026-12-17"
 
@@ -32,6 +36,8 @@ backbones:
     family: WavLM
     size: Base
     source: huggingface
+    model_type: wavlm
+    input_normalize: false      # preprocessor_config.json do_normalize
     repo: microsoft/wavlm-base
     revision: efa81aae7ff777e464159e0f877d54eac5b84f81
     files:
@@ -52,6 +58,8 @@ backbones:
     family: HuBERT
     size: Base
     source: huggingface
+    model_type: hubert
+    input_normalize: true       # preprocessor_config.json do_normalize
     repo: facebook/hubert-base-ls960
     revision: dba3bb02fda4248b6e082697eee756de8fe8aa8a
     files:
@@ -70,16 +78,42 @@ backbones:
     counterpart_libri_light: hubert_large_ll60k
     verdict: compliant
 
+  - id: w2v2_base_ls960_hf
+    shortlist: false
+    family: wav2vec 2.0
+    size: Base
+    source: huggingface
+    repo: facebook/wav2vec2-base
+    revision: 0b5b8e868dd84f03fd87d01f9c4ff0f080fecfe8
+    model_type: wav2vec2
+    input_normalize: true
+    files:
+      - name: pytorch_model.bin
+        bytes: 380267417
+        sha256: 3249fe98bfc62fcbc26067f724716a6ec49d12c4728a2af1df659013905dff21
+    pretraining_data: "LibriSpeech 960 h (inferred, see evidence)"
+    evidence:
+      - url: https://huggingface.co/api/models/facebook/wav2vec2-base?blobs=true
+        note: "Read 2026-12-25: commit sha, LFS sha256, tag dataset:librispeech_asr."
+      - url: https://github.com/facebookresearch/fairseq/blob/main/examples/wav2vec/README.md
+        note: "The only Base model without fine-tuning in the original release is LibriSpeech (wav2vec_small.pt). That the HF file is its conversion is inferred; the card does not name the corpus in its text."
+    counterpart_libri_light: null
+    verdict: compliant
+
   - id: w2v2_base_ls960_fairseq
     shortlist: true
     family: wav2vec 2.0
     size: Base
     source: fairseq
+    model_type: wav2vec2
+    input_normalize: null       # set from the converted checkpoint
     url: https://dl.fbaipublicfiles.com/fairseq/wav2vec/wav2vec_small.pt
     files:
       - name: wav2vec_small.pt
         bytes: null
         sha256: null
+      - {name: pytorch_model.bin, bytes: null, sha256: null}   # transformers conversion, hash locked on first load
+      - {name: model.safetensors, bytes: null, sha256: null}
     pretraining_data: "LibriSpeech (960 h), no fine-tuning"
     evidence:
       - url: https://github.com/facebookresearch/fairseq/blob/main/examples/wav2vec/README.md
@@ -92,11 +126,16 @@ backbones:
     family: wav2vec 2.0
     size: Large
     source: fairseq
+    model_type: wav2vec2
+    input_normalize: null       # set from the converted checkpoint
+    architecture: {hidden_size: 1024, num_hidden_layers: 24, num_attention_heads: 16, intermediate_size: 4096}
     url: https://dl.fbaipublicfiles.com/fairseq/wav2vec/libri960_big.pt
     files:
       - name: libri960_big.pt
         bytes: null
         sha256: null
+      - {name: pytorch_model.bin, bytes: null, sha256: null}   # transformers conversion, hash locked on first load
+      - {name: model.safetensors, bytes: null, sha256: null}
     pretraining_data: "LibriSpeech (960 h), no fine-tuning"
     evidence:
       - url: https://github.com/facebookresearch/fairseq/blob/main/examples/wav2vec/README.md
@@ -110,11 +149,15 @@ backbones:
     family: data2vec (v1)
     size: Base
     source: fairseq
+    model_type: data2vec-audio
+    input_normalize: null       # set from the converted checkpoint
     url: https://dl.fbaipublicfiles.com/fairseq/data2vec/audio_base_ls.pt
     files:
       - name: audio_base_ls.pt
         bytes: null
         sha256: null
+      - {name: pytorch_model.bin, bytes: null, sha256: null}   # transformers conversion, hash locked on first load
+      - {name: model.safetensors, bytes: null, sha256: null}
     pretraining_data: "LibriSpeech (README links the LibriSpeech dataset; '960 h' not written in the no-fine-tuning row)"
     evidence:
       - url: https://github.com/facebookresearch/fairseq/blob/main/examples/data2vec/README.md

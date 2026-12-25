@@ -1,0 +1,4 @@
+# Reduced exploratory fold of design v3.2: F3 held out and F4 omitted (no enhancement pairs needed).
+# Not one of the five full LOFO folds; never pool its numbers with them.
+run: {name: f3-pilot-REDUCED}
+processing: {omit: [F4]}

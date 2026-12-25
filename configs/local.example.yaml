@@ -1,0 +1,22 @@
+# Copy to configs/local.yaml (git-ignored) and edit the paths. This is the only place for local roots.
+# Forward slashes work on Windows too, e.g. D:/asvspoof5/flac_T
+data:
+  corpus:
+    name: asvspoof5
+    protocols:
+      train: /data/asvspoof5/ASVspoof5_protocols/ASVspoof5.train.tsv
+      dev: /data/asvspoof5/ASVspoof5_protocols/ASVspoof5.dev.track_1.tsv
+      # eval: /data/asvspoof5/ASVspoof5_protocols/ASVspoof5.eval.track_1.tsv
+    audio_roots:
+      train: /data/asvspoof5/flac_T
+      dev: /data/asvspoof5/flac_D
+      # eval: /data/asvspoof5/flac_E_eval
+processing:
+  operators:
+    - {id: mp3_lame, family: F1, params: {bitrate_kbps: [32, 64, 128]}}
+    - {id: opus_libopus, family: F1, params: {bitrate_kbps: [12, 24, 32]}}
+    - {id: g711_mulaw, family: F2}
+    - {id: dac_16k, family: F3, source: precomputed, pairs: /data/split_pairs/dac/dac_16k.csv}
+    - {id: metricganplus, family: F4, source: precomputed, pairs: /data/split_pairs/metricgan/metricganplus.csv}
+    - {id: generated_noise, family: F5, params: {snr_db: [5, 10, 20], colour: [white, pink]}}
+run: {out_dir: /data/split_runs}

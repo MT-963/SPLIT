@@ -42,6 +42,7 @@ implementations:
   - {id: sidon,         family: F4b, backend: "Sidon", version: null, param: none, train: [], heldout_L1: [], held_out_L2: false, note: "if it contains an F3 codec decoder it becomes composite"}
   # ---- F5
   - {id: additive_noise, family: F5, backend: "custom + noise_corpus_tbd (non-speech)", version: null, param: snr_db, train: [5, 10, 20], heldout_L1: [0], held_out_L2: false}
+  - {id: generated_noise, family: F5, backend: "splitlib white/pink noise, seeded", version: splitlib, param: snr_db, train: [5, 10, 20], heldout_L1: [0], held_out_L2: false, note: "no external corpus, so no LibriVox risk"}
   - {id: rir_conv,      family: F5, backend: "custom + rir_corpus_tbd", version: null, param: rt60_bin, train: [short, medium], heldout_L1: [long], held_out_L2: false}
   # ---- official ASVspoof 5 conditions as implementations (test only, never trained on)
   - {id: asv5_C11_call, family: F_call, backend: "ASVspoof5 C11 (8 measured call pipelines, Table A.6)", version: "ASVspoof5 release", param: config, train: [], heldout_L1: [], held_out_L2: true}

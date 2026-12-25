@@ -18,6 +18,19 @@ datasets:
     speaker_disjoint_partitions: true
     allowed_tracks: [O-C, C1-C, X]
 
+  - id: asvspoof2019_la
+    source: https://doi.org/10.7488/ds/2555
+    licence: null
+    licence_status: unverified
+    protocol_columns_cm: [SPEAKER_ID, AUDIO_FILE_NAME, "-", SYSTEM_ID, KEY]
+    allowed_tracks: [X]
+
+  - id: manifest            # portable CSV/JSONL manifest: provenance is the user's responsibility
+    source: null
+    licence: null
+    licence_status: unverified
+    allowed_tracks: [X]
+
   - id: cdd_codec_deepfake_detection
     source: https://huggingface.co/datasets/Flux9665/CodecDeepfakeDetection
     licence: "CC BY-NC 4.0"

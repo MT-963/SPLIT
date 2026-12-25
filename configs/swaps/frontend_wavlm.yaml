@@ -1,0 +1,1 @@
+model: {frontend: {name: ssl, backbone: wavlm_base, mode: full, layer: last}}

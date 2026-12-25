@@ -1,0 +1,1 @@
+model: {frontend: {name: ssl, backbone: hubert_base_ls960, mode: full, layer: last}}

@@ -1,2 +1,0 @@
-hardware: {devices: cpu, strategy: single, world_size: 1, precision: fp32, num_workers: 0, pin_memory: false, dist_backend: gloo}
-batch: {per_group_n: 8, n_min_group: 2}

@@ -1,0 +1,32 @@
+# F3 pilot: ASVspoof 5 Track 1, neural codecs held out. Compare presets B and E with
+#   --set objective.preset=B    /    --set objective.preset=E
+# Local paths: copy configs/local.example.yaml to configs/local.yaml and pass both files:
+#   -c configs/pilot_f3.yaml -c configs/local.yaml
+track: C1-C
+run: {name: f3-pilot, seed: 0, device: auto}
+data:
+  duration_s: 4.0
+  short_clip: repeat
+  dev_split: {seed: 20261217, select: 0.4, cal: 0.3, probe: 0.3}   # design v3.2
+processing:
+  held_out: F3
+  omit: []
+model:
+  frontend: {name: ssl, backbone: w2v2_base_ls960_hf, mode: full, layer: last}
+  backend: {name: aasist, readout_dropout: 0.0}
+  heads: {dim_a: 128, dim_p: 32, depth: 1}
+objective: {preset: E}
+batch: {parents: 64, accumulate: 1}          # N = 128 views, four groups of 32
+optim: {lr_ssl: 1.0e-5, lr_other: 1.0e-4, weight_decay: 1.0e-4, grad_clip: 5.0}
+train:
+  max_updates: 6000                          # about 10 passes over the bona fide class; not tuned
+  eval_every: 500
+  log_every: 20
+  amp: bf16
+  num_workers: 8
+  eval_batch: 64
+dcf:                                         # ASVspoof 5 Track 1
+  cost_reject_bonafide: 1.0
+  cost_accept_spoof: 10.0
+  prior_spoof: 0.05
+  source: "asvspoof5 evaluation-package/calculate_metrics.py @ fe23d30 (Cmiss=1, Cfa=10, Pspoof=0.05)"

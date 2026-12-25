@@ -1,0 +1,1 @@
+model: {frontend: {name: ssl, backbone: w2v2_base_ls960_hf, mode: frozen, layer: mixture}}

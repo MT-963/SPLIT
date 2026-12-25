@@ -1,0 +1,11 @@
+# ASVspoof 2019 LA is outside the ASVspoof 5 compliance tracks, hence track X.
+track: X
+data:
+  corpus:
+    name: asvspoof2019_la
+    protocols:
+      train: /data/LA/ASVspoof2019_LA_cm_protocols/ASVspoof2019.LA.cm.train.trn.txt
+      dev: /data/LA/ASVspoof2019_LA_cm_protocols/ASVspoof2019.LA.cm.dev.trl.txt
+    audio_roots:
+      train: /data/LA/ASVspoof2019_LA_train/flac
+      dev: /data/LA/ASVspoof2019_LA_dev/flac

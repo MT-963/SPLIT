@@ -1,0 +1,5 @@
+# LOW-MEMORY PILOT: real groups of 8 instead of 32. Group statistics are noisier; results are NOT
+# equivalent to the P=64 main batch and the run metadata says so. Accumulation only averages gradients.
+run: {name: f3-pilot-LOWMEM}
+batch: {parents: 16, accumulate: 4}
+model: {frontend: {gradient_checkpointing: true}}

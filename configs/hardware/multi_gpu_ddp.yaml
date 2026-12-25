@@ -1,3 +1,0 @@
-# Example: one node, 4 GPUs. per_group_n is global, so each GPU holds per_group_n / world_size per group.
-hardware: {devices: [0, 1, 2, 3], strategy: ddp, world_size: 4, precision: bf16-mixed, dist_backend: nccl}
-batch: {per_group_n: 64}
