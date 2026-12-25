@@ -1,0 +1,9 @@
+# S2 pilot (patch v3 section 5 + v3.2). Reduced exploratory fold: F3 held out, F4 omitted.
+# Not to be run until S0 and S1 are complete. E-paired is NOT accessed in S2.
+stage: S2
+data: {track: C1-C, fold: F3_reduced_pilot, policy: A, allow_locked_eval: false}
+model: {regime: finetune}
+methods: [ce, ce_aug, split]
+seeds: [0, 1, 2, 3, 4]
+evaluation:
+  splits: [dev_probe]      # pilot evaluation on Dev-Probe with our own C00-style views; E-paired locked

@@ -1,0 +1,76 @@
+# Operator registry (S0). "One home" rule: every implementation id belongs to exactly one
+# family. Anything combining two families is `composite` and is test-only.
+# version/backend fields are null until pinned in S0 (tool version string or checkpoint hash).
+# train / heldout_L1: parameter values used in training vs held out for L1 (same implementation,
+# unseen parameters). held_out_L2: implementation never used in training in any fold (L2 test).
+# All parameter values are PROPOSED choices, to be fixed and frozen in S0 before any training.
+
+schema_version: 1
+
+families:
+  F1: "general-audio perceptual codecs"
+  F2: "speech codecs and telephone channel"
+  F3: "neural codec resynthesis"
+  F4a: "discriminative enhancement"
+  F4b: "generative restoration"
+  F5: "acoustic environment"
+  F_call: "composite real-world call channel (ASVspoof 5 C11, test only)"
+  composite: "chains of two or more families (test only)"
+
+implementations:
+  # ---- F1
+  - {id: mp3_lame,      family: F1, backend: "ffmpeg/libmp3lame", version: null, param: bitrate_kbps, train: [32, 64, 128], heldout_L1: [24, 256], held_out_L2: false}
+  - {id: aac_ffmpeg,    family: F1, backend: "ffmpeg/aac",        version: null, param: bitrate_kbps, train: [32, 64, 128], heldout_L1: [16, 192], held_out_L2: false}
+  - {id: opus_libopus,  family: F1, backend: "ffmpeg/libopus",    version: null, param: bitrate_kbps, train: [12, 24, 32],  heldout_L1: [6, 64],   held_out_L2: false, note: "Opus lives only in F1; Opus + 8 kHz band-limiting is composite"}
+  - {id: vorbis_libvorbis, family: F1, backend: "ffmpeg/libvorbis", version: null, param: quality, train: [], heldout_L1: [], held_out_L2: true}
+  # ---- F2
+  - {id: g711_mulaw,    family: F2, backend: "ffmpeg/pcm_mulaw",  version: null, param: none,         train: [none], heldout_L1: [], held_out_L2: false}
+  - {id: gsm_fr,        family: F2, backend: "ffmpeg/libgsm",     version: null, param: none,         train: [none], heldout_L1: [], held_out_L2: false}
+  - {id: amr,           family: F2, backend: "ffmpeg/libopencore_amrnb+libvo_amrwbenc", version: null, param: mode, train: [], heldout_L1: [], held_out_L2: true, note: "AMR-NB and AMR-WB share one home"}
+  - {id: speex,         family: F2, backend: "ffmpeg/libspeex",   version: null, param: quality,      train: [4, 6, 8], heldout_L1: [2, 10], held_out_L2: false, note: "all Speex modes in F2"}
+  - {id: bandlimit_8k,  family: F2, backend: "sox/torchaudio resample", version: null, param: filter, train: [default], heldout_L1: [], held_out_L2: false}
+  - {id: packet_loss,   family: F2, backend: "custom", version: null, param: loss_rate, train: [0.01, 0.03], heldout_L1: [0.1], held_out_L2: false}
+  # ---- F3 (neural codecs; checkpoints to pin)
+  - {id: encodec_24k,   family: F3, backend: "facebook/encodec_24khz", version: null, param: bandwidth_kbps, train: [1.5, 6.0], heldout_L1: [24.0], held_out_L2: false}
+  - {id: dac_16k,       family: F3, backend: "descript-audio-codec 16kHz", version: null, param: n_codebooks, train: [], heldout_L1: [], held_out_L2: false}
+  - {id: mimi,          family: F3, backend: "kyutai/mimi", version: null, param: n_codebooks, train: [], heldout_L1: [], held_out_L2: true}
+  - {id: snac,          family: F3, backend: "hubertsiuzdak/snac", version: null, param: none, train: [], heldout_L1: [], held_out_L2: false}
+  - {id: speechtokenizer, family: F3, backend: "SpeechTokenizer", version: null, param: n_codebooks, train: [], heldout_L1: [], held_out_L2: false}
+  # ---- F4a / F4b
+  - {id: metricganplus, family: F4a, backend: "speechbrain/metricgan-plus-voicebank", version: null, param: none, train: [none], heldout_L1: [], held_out_L2: false}
+  - {id: segan,         family: F4a, backend: "SEGAN", version: null, param: none, train: [], heldout_L1: [], held_out_L2: true}
+  - {id: sidon,         family: F4b, backend: "Sidon", version: null, param: none, train: [], heldout_L1: [], held_out_L2: false, note: "if it contains an F3 codec decoder it becomes composite"}
+  # ---- F5
+  - {id: additive_noise, family: F5, backend: "custom + noise_corpus_tbd (non-speech)", version: null, param: snr_db, train: [5, 10, 20], heldout_L1: [0], held_out_L2: false}
+  - {id: rir_conv,      family: F5, backend: "custom + rir_corpus_tbd", version: null, param: rt60_bin, train: [short, medium], heldout_L1: [long], held_out_L2: false}
+  # ---- official ASVspoof 5 conditions as implementations (test only, never trained on)
+  - {id: asv5_C11_call, family: F_call, backend: "ASVspoof5 C11 (8 measured call pipelines, Table A.6)", version: "ASVspoof5 release", param: config, train: [], heldout_L1: [], held_out_L2: true}
+
+composites:
+  - {id: opus_8k,       parts: [opus_libopus, bandlimit_8k]}
+  - {id: mp3_encodec,   parts: [mp3_lame, encodec_24k]}
+
+# Official ASVspoof 5 codec conditions -> our families (arXiv 2408.08739 Table 3; 2502.08857).
+# "implementation_match" is decided in S0 from ASVspoof5.codec.config.csv; until then null.
+official_conditions:
+  C00: {family: reference, implementation_match: null}
+  C01: {family: F1, codec: opus, band: 16k, implementation_match: null}
+  C02: {family: F2, codec: amr,  band: 16k, implementation_match: null}
+  C03: {family: F2, codec: speex, band: 16k, implementation_match: null}
+  C04: {family: F3, codec: encodec, band: 16k, implementation_match: null}
+  C05: {family: F1, codec: mp3,  band: 16k, implementation_match: null}
+  C06: {family: F1, codec: m4a,  band: 16k, implementation_match: null}
+  C07: {family: composite, codec: mp3+encodec, band: 16k, implementation_match: null}
+  C08: {family: composite, codec: opus, band: 8k, implementation_match: null}
+  C09: {family: F2, codec: amr,  band: 8k, implementation_match: null}
+  C10: {family: F2, codec: speex, band: 8k, implementation_match: null}
+  C11: {family: F_call, codec: call-pipelines, band: 8k, implementation_match: null}
+
+# LOFO folds. The reduced pilot fold trains on F1, F2, F5 only (no neural operators).
+folds:
+  F3_reduced_pilot: {train_families: [F1, F2, F5], heldout_family: F3, label: "reduced exploratory fold (F4 omitted)"}
+  F1: {train_families: [F2, F3, F4a, F5], heldout_family: F1}
+  F2: {train_families: [F1, F3, F4a, F5], heldout_family: F2}
+  F3: {train_families: [F1, F2, F4a, F5], heldout_family: F3}
+  F4: {train_families: [F1, F2, F3, F5],  heldout_family: F4a, also_report: [F4b]}
+  F5: {train_families: [F1, F2, F3, F4a], heldout_family: F5}

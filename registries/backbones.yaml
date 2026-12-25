@@ -1,0 +1,229 @@
+# Backbone compliance registry (S0).
+# verdict:
+#   compliant      -> pretraining corpus verified in an original release and free of
+#                     ASVspoof 5 eval overlap under the published rules
+#   non_compliant  -> verified to use Libri-Light / MLS or other overlapping data
+#   unverified     -> not enough evidence; treated as NOT compliant by the code
+# Only `compliant` entries may be used in tracks O-C and C1-C. Any entry may be used in track X.
+#
+# Compliance basis (verified 2026-12-17):
+#   - ASVspoof 5 journal paper (arXiv 2601.03944): external pre-trained models allowed only with
+#     no overlap with data in, or used to generate, the eval partition; Libri-Light-pretrained
+#     models are non-compliant (Libri-Light contains eval-partition speakers).
+#   - ASVspoof 5 overview paper (arXiv 2408.08739): eval speakers that appear in LibriSpeech were
+#     removed so that LibriSpeech-pretrained models can be used.
+#   - MLS: ASVspoof 5 bona fide is MLS English (train: partition A; dev/eval: partition C).
+#     No explicit MLS ban found in the text read; MLS-pretrained models treated as non-compliant.
+#
+# sha256: for Hugging Face files, the LFS sha256 published by the Hub API at the pinned revision.
+#         for fairseq files, no hash is published; `null` means "record on first download"
+#         (scripts/verify_checkpoints.py writes registries/checkpoint_lock.json and refuses any
+#         later mismatch).
+
+schema_version: 1
+checked_on: "2026-12-17"
+
+backbones:
+
+  # ---------------- shortlist (LibriSpeech 960 h pretraining) ----------------
+
+  - id: wavlm_base
+    shortlist: true
+    family: WavLM
+    size: Base
+    source: huggingface
+    repo: microsoft/wavlm-base
+    revision: efa81aae7ff777e464159e0f877d54eac5b84f81
+    files:
+      - name: pytorch_model.bin
+        bytes: 377617425
+        sha256: b41ab60fdcdc113ff164212c72b371dcd420a5773ca1f6c8f54d6809225ce072
+    pretraining_data: "LibriSpeech 960 h"
+    evidence:
+      - url: https://huggingface.co/microsoft/wavlm-base
+        note: "Model card: 'pre-trained on 960h of Librispeech'."
+      - url: https://huggingface.co/api/models/microsoft/wavlm-base?blobs=true
+        note: "Commit sha and LFS sha256 of pytorch_model.bin."
+    counterpart_libri_light: wavlm_base_plus
+    verdict: compliant
+
+  - id: hubert_base_ls960
+    shortlist: true
+    family: HuBERT
+    size: Base
+    source: huggingface
+    repo: facebook/hubert-base-ls960
+    revision: dba3bb02fda4248b6e082697eee756de8fe8aa8a
+    files:
+      - name: pytorch_model.bin
+        bytes: 377569754
+        sha256: 062249fffb353eab67547a2fbc129f7c31a2f459faf641b19e8fb007cc5c48ad
+    pretraining_data: "LibriSpeech 960 h"
+    evidence:
+      - url: https://github.com/facebookresearch/fairseq/blob/main/examples/hubert/README.md
+        note: "fairseq README: HuBERT Base, pretrained on LibriSpeech 960 hr (hubert_base_ls960.pt)."
+      - url: https://huggingface.co/facebook/hubert-base-ls960
+        note: "HF card: dataset tag librispeech_asr; pretrained only, no fine-tuning. HF conversion of the fairseq checkpoint."
+    original_release:
+      url: https://dl.fbaipublicfiles.com/hubert/hubert_base_ls960.pt
+      sha256: null
+    counterpart_libri_light: hubert_large_ll60k
+    verdict: compliant
+
+  - id: w2v2_base_ls960_fairseq
+    shortlist: true
+    family: wav2vec 2.0
+    size: Base
+    source: fairseq
+    url: https://dl.fbaipublicfiles.com/fairseq/wav2vec/wav2vec_small.pt
+    files:
+      - name: wav2vec_small.pt
+        bytes: null
+        sha256: null
+    pretraining_data: "LibriSpeech (960 h), no fine-tuning"
+    evidence:
+      - url: https://github.com/facebookresearch/fairseq/blob/main/examples/wav2vec/README.md
+        note: "Row 'Wav2Vec 2.0 Base | No finetuning | LibriSpeech' -> wav2vec_small.pt."
+    counterpart_libri_light: null
+    verdict: compliant
+
+  - id: w2v2_large_ls960_fairseq
+    shortlist: true
+    family: wav2vec 2.0
+    size: Large
+    source: fairseq
+    url: https://dl.fbaipublicfiles.com/fairseq/wav2vec/libri960_big.pt
+    files:
+      - name: libri960_big.pt
+        bytes: null
+        sha256: null
+    pretraining_data: "LibriSpeech (960 h), no fine-tuning"
+    evidence:
+      - url: https://github.com/facebookresearch/fairseq/blob/main/examples/wav2vec/README.md
+        note: "Row 'Wav2Vec 2.0 Large | No finetuning | LibriSpeech' -> libri960_big.pt. Not to be confused with LV-60 (wav2vec_vox_new.pt)."
+    counterpart_libri_light: w2v2_large_lv60_fairseq
+    verdict: compliant
+    note: "facebook/wav2vec2-large on HF has an ambiguous card; use the fairseq file."
+
+  - id: data2vec_base_ls_fairseq
+    shortlist: true
+    family: data2vec (v1)
+    size: Base
+    source: fairseq
+    url: https://dl.fbaipublicfiles.com/fairseq/data2vec/audio_base_ls.pt
+    files:
+      - name: audio_base_ls.pt
+        bytes: null
+        sha256: null
+    pretraining_data: "LibriSpeech (README links the LibriSpeech dataset; '960 h' not written in the no-fine-tuning row)"
+    evidence:
+      - url: https://github.com/facebookresearch/fairseq/blob/main/examples/data2vec/README.md
+        note: "data2vec v1 speech, Base, Librispeech -> audio_base_ls.pt."
+    counterpart_libri_light: data2vec_large_vox_fairseq
+    verdict: compliant
+
+  # ---------------- optional compliant extra (not in the shortlist) ----------------
+
+  - id: data2vec2_base_libri_fairseq
+    shortlist: false
+    family: data2vec 2.0
+    size: Base
+    source: fairseq
+    url: https://dl.fbaipublicfiles.com/fairseq/data2vec2/base_libri.pt
+    files:
+      - name: base_libri.pt
+        bytes: null
+        sha256: null
+    pretraining_data: "LibriSpeech"
+    evidence:
+      - url: https://github.com/facebookresearch/fairseq/blob/main/examples/data2vec/README.md
+        note: "data2vec 2.0 speech, Base, Librispeech -> base_libri.pt."
+    counterpart_libri_light: data2vec2_large_vox_fairseq
+    verdict: compliant
+
+  # ---------------- Libri-Light / MLS counterparts: Track X only ----------------
+
+  - id: wavlm_base_plus
+    shortlist: false
+    family: WavLM
+    size: Base+
+    source: huggingface
+    repo: microsoft/wavlm-base-plus
+    revision: null
+    pretraining_data: "Libri-Light 60k h + GigaSpeech 10k h + VoxPopuli 24k h"
+    evidence:
+      - url: https://huggingface.co/microsoft/wavlm-base-plus
+        note: "Model card lists the three corpora."
+    verdict: non_compliant
+
+  - id: hubert_large_ll60k
+    shortlist: false
+    family: HuBERT
+    size: Large
+    source: fairseq
+    url: https://dl.fbaipublicfiles.com/hubert/hubert_large_ll60k.pt
+    pretraining_data: "Libri-Light 60k h"
+    evidence:
+      - url: https://github.com/facebookresearch/fairseq/blob/main/examples/hubert/README.md
+        note: "HuBERT Large, Libri-Light 60k hr."
+    verdict: non_compliant
+
+  - id: w2v2_large_lv60_fairseq
+    shortlist: false
+    family: wav2vec 2.0
+    size: Large
+    source: fairseq
+    url: https://dl.fbaipublicfiles.com/fairseq/wav2vec/wav2vec_vox_new.pt
+    pretraining_data: "Libri-Light (LV-60)"
+    evidence:
+      - url: https://github.com/facebookresearch/fairseq/blob/main/examples/wav2vec/README.md
+        note: "Wav2Vec 2.0 Large (LV-60), no finetuning, Libri-Light."
+    verdict: non_compliant
+
+  - id: data2vec_large_vox_fairseq
+    shortlist: false
+    family: data2vec (v1)
+    size: Large
+    source: fairseq
+    url: https://dl.fbaipublicfiles.com/fairseq/data2vec/vox_pretrained.pt
+    pretraining_data: "Libri-Light"
+    evidence:
+      - url: https://github.com/facebookresearch/fairseq/blob/main/examples/data2vec/README.md
+        note: "data2vec v1 speech, Large, Libri-light."
+    verdict: non_compliant
+
+  - id: data2vec2_large_vox_fairseq
+    shortlist: false
+    family: data2vec 2.0
+    size: Large
+    source: fairseq
+    url: https://dl.fbaipublicfiles.com/fairseq/data2vec2/large_vox.pt
+    pretraining_data: "Libri-Light"
+    evidence:
+      - url: https://github.com/facebookresearch/fairseq/blob/main/examples/data2vec/README.md
+        note: "data2vec 2.0 speech, Large, Libri-light."
+    verdict: non_compliant
+
+  - id: xlsr_300m
+    shortlist: false
+    family: XLS-R
+    size: 300M
+    source: huggingface
+    repo: facebook/wav2vec2-xls-r-300m
+    revision: null
+    pretraining_data: "436k h incl. VoxPopuli, MLS, CommonVoice, BABEL, VoxLingua107"
+    evidence:
+      - url: https://huggingface.co/facebook/wav2vec2-xls-r-300m
+        note: "Model card lists MLS in the pretraining data."
+    verdict: non_compliant
+
+  - id: wavlm_large
+    shortlist: false
+    family: WavLM
+    size: Large
+    source: huggingface
+    repo: microsoft/wavlm-large
+    revision: null
+    pretraining_data: "Expected 94k h incl. Libri-Light (card not re-checked)"
+    evidence: []
+    verdict: unverified

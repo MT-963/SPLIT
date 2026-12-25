@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+runs/
+data/
+/data_cache/
+configs/local.yaml
+registries/checkpoint_lock.json
+*.pt
+*.pth
+*.bin
+*.safetensors

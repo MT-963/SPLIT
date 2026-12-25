@@ -1,0 +1,56 @@
+# Dataset registry (S0). Licences marked `verified` were read on the distribution page.
+# allowed_tracks: where the dataset may be used. Training on anything outside ASVspoof 5 is Track X.
+
+schema_version: 1
+checked_on: "2026-12-17"
+
+datasets:
+
+  - id: asvspoof5
+    source: https://doi.org/10.5281/zenodo.14498691
+    licence: "Open Data Commons Attribution License v1.0"
+    licence_status: verified
+    files: [ASVspoof5_protocols.tar.gz, "flac_T_a[a-e].tar", "flac_D_a[a-c].tar", "flac_E_a[a-j].tar", LICENSE.txt, README.txt]
+    protocol_columns_track1: [SPEAKER_ID, FLAC_FILE_NAME, SPEAKER_GENDER, CODEC, CODEC_Q, CODEC_SEED, ATTACK_TAG, ATTACK_LABEL, KEY, TMP]
+    codec_config_file: ASVspoof5.codec.config.csv
+    bona_fide_origin: "MLS English (train: partition A; dev/eval: partition C), 16 kHz FLAC, silence-trimmed"
+    codec_conditions: "eval only; ~20% of eval utterances have all of C00-C11, ~80% one condition (arXiv 2502.08857 Sec. 4.1)"
+    speaker_disjoint_partitions: true
+    allowed_tracks: [O-C, C1-C, X]
+
+  - id: cdd_codec_deepfake_detection
+    source: https://huggingface.co/datasets/Flux9665/CodecDeepfakeDetection
+    licence: "CC BY-NC 4.0"
+    licence_status: verified
+    built_from: "ASVspoof 5 (train spoof rows show origin ASVSpoof5-train); dev/test partition origin not yet confirmed"
+    matched_cors_cosg_pairs: false
+    allowed_tracks: [X]
+    open_questions: ["ASVspoof 5 partitions of dev/test bona fide", "exact NAC checkpoints"]
+
+  - id: codecfake_plus
+    source: "Chen et al., IEEE TASLP 2026, doi 10.1109/TASLPRO.2026.3692291"
+    licence: null
+    licence_status: unverified
+    allowed_tracks: [X]
+
+  - id: in_the_wild
+    source: null
+    licence: null
+    licence_status: unverified
+    allowed_tracks: [X]
+
+  # Operator corpora (noise / RIR). Must contain no LibriVox speech for compliant tracks.
+  - id: noise_corpus_tbd
+    source: null
+    licence: null
+    licence_status: unverified
+    contains_librivox_speech: unknown
+    allowed_tracks: []
+    note: "Choose in S0; use non-speech subsets only; verify licence and content."
+
+  - id: rir_corpus_tbd
+    source: null
+    licence: null
+    licence_status: unverified
+    allowed_tracks: []
+    note: "Choose in S0; verify licence."

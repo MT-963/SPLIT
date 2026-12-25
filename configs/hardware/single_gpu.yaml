@@ -1,0 +1,1 @@
+hardware: {devices: [0], strategy: single, world_size: 1, precision: bf16-mixed}
