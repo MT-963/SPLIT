@@ -55,6 +55,11 @@ def cmd_audit(a):
     return 0 if report["ok"] else 1
 
 
+def cmd_split(a):
+    from .corpora import write_splits
+    _show(write_splits(_config(a), a.out))
+
+
 def cmd_trace(a):
     import dataclasses
 
@@ -200,6 +205,8 @@ def parser() -> argparse.ArgumentParser:
     s = add("audit", cmd_audit, "check protocols, files, speakers and leakage", True)
     s.add_argument("--include-eval", action="store_true")
     s.add_argument("--pairs", action="store_true", help="also check precomputed pair coverage")
+    s = add("split", cmd_split, "write the train / dev_select / dev_cal / dev_probe lists (needs protocols only)", True)
+    s.add_argument("--out", required=True)
     s = add("trace", cmd_trace, "print tensor shapes and parameter counts", True)
     s.add_argument("--random-init", action="store_true", help="same architecture without pretrained weights")
     s.add_argument("--batch", type=int, default=2)

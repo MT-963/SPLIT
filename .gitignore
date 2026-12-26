@@ -11,3 +11,6 @@ registries/checkpoint_lock.json
 *.pth
 *.bin
 *.safetensors
+# utterance lists written by `splitlib split` (rebuilt from the protocols; report.json and speakers.csv are kept)
+/data_splits/train.csv
+/data_splits/dev_*.csv

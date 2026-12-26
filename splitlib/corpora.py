@@ -6,6 +6,9 @@ An adapter never infers labels from file names. Schema evidence:
 """
 from __future__ import annotations
 
+import csv
+import json
+from collections import Counter
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -13,8 +16,9 @@ from types import SimpleNamespace
 import yaml
 
 from .folds import REFERENCE
-from .protocol import read_protocol
-from .records import BONAFIDE, DEV, DEV_PARTITIONS, EVAL, SPOOF, TRAIN, DataError, Record, read_manifest
+from .protocol import read_protocol, sha256_file
+from .records import (BONAFIDE, DEV, DEV_PARTITIONS, EVAL, SPOOF, TRAIN, DataError, Record, audit, fingerprint,
+                      read_manifest, write_manifest)
 from .splits import check_splits, split_speakers
 
 
@@ -169,3 +173,47 @@ def partition_dev(corpus: Corpus, split_cfg) -> tuple[Corpus, dict]:
     return Corpus(records, roots), {"source": "split_speakers", "seed": split_cfg.seed, "report": report}
 
 
+def write_splits(cfg, out: str | Path) -> dict:
+    """Write the partitions that training will use: one CSV per partition, speakers.csv and report.json.
+    Reads protocols only, so it runs before the audio is downloaded. `splits_sha256` is the value every run
+    records in run.json; equal values mean the same utterances in the same partitions."""
+    out = Path(out)
+    names = (TRAIN, *DEV_PARTITIONS)
+    targets = [out / f"{n}.csv" for n in names] + [out / "speakers.csv", out / "report.json"]
+    if existing := [p.name for p in targets if p.exists()]:
+        raise DataError(f"{out} already contains {existing}; a split is written once")
+    corpus, dev = partition_dev(load_corpus(cfg, (TRAIN, DEV)), cfg.data.dev_split)
+    checked = audit(corpus.records, None, cfg.data.allowed_speaker_overlap)      # train and all dev partitions
+    if not checked["ok"]:
+        raise DataError("data audit failed:\n  " + "\n  ".join(checked["errors"]))
+    out.mkdir(parents=True, exist_ok=True)
+    parts, speakers = {}, []
+    dev_attacks = {r.attack for n in DEV_PARTITIONS for r in corpus.split(n)} - {""}
+    for name in names:
+        records = corpus.split(name)
+        write_manifest(records, out / f"{name}.csv")
+        rows: dict[str, dict] = {}
+        for r in records:
+            row = rows.setdefault(r.speaker, {"partition": name, "speaker": r.speaker, "gender": r.gender,
+                                              "bonafide": 0, "spoof": 0})
+            row["spoof" if r.label else "bonafide"] += 1
+        speakers += [rows[s] for s in sorted(rows)]
+        attacks = Counter(r.attack for r in records if r.attack)
+        parts[name] = {"speakers": len(rows), "speakers_by_gender": dict(sorted(Counter(
+                           r["gender"] for r in rows.values()).items())),
+                       "utterances": len(records), "bonafide": sum(r["bonafide"] for r in rows.values()),
+                       "spoof": sum(r["spoof"] for r in rows.values()), "attacks": dict(sorted(attacks.items())),
+                       "missing_dev_attacks": [] if name == TRAIN else sorted(dev_attacks - set(attacks))}
+    with open(out / "speakers.csv", "w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, ["partition", "speaker", "gender", "bonafide", "spoof"])
+        w.writeheader()
+        w.writerows(speakers)
+    protocols = cfg.data.corpus.get("protocols") or {}
+    report = {"corpus": cfg.data.corpus["name"], "dev_source": dev["source"],
+              "dev_split": {"seed": cfg.data.dev_split.seed, "dev_select": cfg.data.dev_split.select,
+                            "dev_cal": cfg.data.dev_split.cal, "dev_probe": cfg.data.dev_split.probe},
+              "protocol_sha256": {s: sha256_file(protocols[s]) for s in (TRAIN, DEV) if s in protocols},
+              "splits_sha256": fingerprint(corpus.records), "partitions": parts,
+              "warnings": checked["warnings"], "not_performed": checked["not_performed"]}
+    (out / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return report

@@ -39,12 +39,34 @@ exports scores and embeddings, and checks single-file inference. Its numbers mea
 
 This is the only file with machine paths. Copy `configs/local.example.yaml` to `configs/local.yaml`
 (git-ignored) and edit the corpus protocols, audio folders, pair manifests and `run.out_dir`.
-Protocol file names in the example are expected names; use the ones inside `ASVspoof5_protocols.tar.gz`.
+
+## Get ASVspoof 5 and split it
+
+```
+python scripts/get_asvspoof5.py --out /data/asvspoof5
+python -m splitlib split -c configs/pilot_f3.yaml -c configs/local.yaml --out data_splits
+python -m splitlib audit -c configs/pilot_f3.yaml -c configs/local.yaml
+```
+
+The first command downloads protocols, train and dev from Zenodo (58 GB), checks the MD5 sums, unpacks, and prints
+the paths for `configs/local.yaml`. After an interruption run it again. `--parts protocols` (21 MB) is enough for
+`split`; the evaluation audio (`--parts eval`, 85 GB) is only needed at the very end.
+
+| Partition | From | Used for |
+|---|---|---|
+| train | official train | training; the held-out family is never applied here |
+| dev_select (40 % of dev speakers) | official dev | checkpoint and backbone choice |
+| dev_cal (30 %) | official dev | threshold tau, once |
+| dev_probe (30 %) | official dev | pilot evaluation, including the held-out family |
+| eval | official eval | sealed until `FREEZE.json` exists |
+
+No speaker is in two partitions, and each dev partition has the same share of female and male speakers. `split`
+writes one CSV per partition, `speakers.csv` and `report.json`. Training derives the same partitions from the same
+seed: `splits_sha256` in `report.json` must equal the value in every `run.json`.
 
 ## F3 pilot, B against E
 
 ```
-python -m splitlib audit -c configs/pilot_f3.yaml -c configs/local.yaml
 python -m splitlib trace -c configs/pilot_f3.yaml -c configs/local.yaml
 ```
 
