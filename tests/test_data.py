@@ -12,6 +12,7 @@ import pytest
 import soundfile as sf
 import torch
 
+from splitlib import config
 from splitlib.audio import (AudioError, estimate_delay, pad_segment, read_audio, resample_to, segment_bounds,
                             shift_and_fit)
 from splitlib.corpora import load_corpus, partition_dev
@@ -368,6 +369,24 @@ def test_pairs_for_dev_cover_declared_partitions(make_cfg, tmp_path):
     assert out["rows"] == 48 + 72
     with pytest.raises(ProcessingError, match="no reference utterances in .'eval'."):
         make_pairs(corpus, ["dev", "eval"], "mimi", "F3", lambda x, p: x, "identity for a test", [{}], tmp_path)
+
+
+def test_make_pairs_command_for_dev_probe_only(fx, tmp_path, capsys):
+    import yaml
+
+    from splitlib.__main__ import main
+    from splitlib.fixtures import fixture_config
+    raw = fixture_config(fx, out_dir=str(tmp_path / "runs"))
+    (tmp_path / "c.yaml").write_text(yaml.safe_dump(raw))
+    command = ["make-pairs", "-c", str(tmp_path / "c.yaml"), "--operator", "g711_mulaw", "--out", str(tmp_path / "p")]
+    assert main([*command, "--split", "dev_probe"]) == 0
+    capsys.readouterr()
+    rows = list(csv.DictReader(open(tmp_path / "p" / "g711_mulaw.csv", newline="")))
+    cfg = config.load_config([tmp_path / "c.yaml"])
+    corpus, _ = partition_dev(load_corpus(cfg, ("train", "dev")), cfg.data.dev_split)
+    assert sorted(r["parent_key"] for r in rows) == sorted(r.key for r in corpus.split("dev_probe"))
+    assert main([*command, "--split", "dev_probe", "--split", "dev"]) == 0        # continues, no duplicates
+    assert json.loads(capsys.readouterr().out)["rows"] == 72
 
 
 def test_resample_preserves_duration():

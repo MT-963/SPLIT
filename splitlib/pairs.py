@@ -99,10 +99,11 @@ def processor(op_id: str, source: str | None = None, device: str = "cpu"):
 # ------------------------------------------------------------------ manifest rows
 def _references(corpus: Corpus, splits: list[str]):
     """Reference utterances of every named split; `dev` includes dev_select / dev_cal / dev_probe rows."""
-    found = {s: [r for r in corpus.records if base_split(r.split) == s and r.view == "reference"] for s in splits}
+    found = {s: [r for r in corpus.records if s in (r.split, base_split(r.split)) and r.view == "reference"]
+             for s in splits}
     if empty := [s for s, records in found.items() if not records]:
         raise ProcessingError(f"no reference utterances in {empty}")
-    return [r for records in found.values() for r in records]
+    return list(dict.fromkeys(r for records in found.values() for r in records))
 
 
 def _sha(path: Path) -> str:

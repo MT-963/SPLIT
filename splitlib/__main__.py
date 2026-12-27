@@ -7,6 +7,9 @@ import sys
 from pathlib import Path
 
 
+PAIR_SPLITS = ["train", "dev", "dev_probe", "eval"]
+
+
 def _show(obj) -> None:
     print(json.dumps(obj, indent=2))
 
@@ -35,20 +38,19 @@ def cmd_config(a):
 
 def cmd_audit(a):
     from .corpora import load_corpus, partition_dev
-    from .records import DEV, EVAL, TRAIN, audit, base_split
+    from .records import DEV, EVAL, TRAIN, audit
     cfg = _config(a)
     corpus = load_corpus(cfg, (TRAIN, DEV, EVAL) if a.include_eval else (TRAIN, DEV))
     report = audit(corpus.records, corpus.roots, cfg.data.allowed_speaker_overlap)
     if report["ok"]:
-        report["dev_partition"] = partition_dev(corpus, cfg.data.dev_split)[1]
+        corpus, report["dev_partition"] = partition_dev(corpus, cfg.data.dev_split)
     if a.pairs and report["ok"]:
         from .folds import Fold
         from .processing import OperatorSet
         fold = Fold(cfg.processing.held_out, tuple(cfg.processing.omit))
-        for name, families, split in (("training", fold.seen, TRAIN), ("held_out", (fold.held_out,), DEV)):
+        for name, families, split in (("training", fold.seen, TRAIN), ("held_out", (fold.held_out,), "dev_probe")):
             ops = OperatorSet(cfg.processing.operators, families)
-            av = ops.availability([r.key for r in corpus.records if base_split(r.split) == split
-                                   and r.view == "reference"])
+            av = ops.availability([r.key for r in corpus.split(split) if r.view == "reference"])
             report[f"pairs_{name}"] = {"families": list(families), "split": split, "excluded": len(av["excluded"]),
                                        "missing": {k: len(v) for k, v in av["missing"].items()}, **ops.provenance()}
             report["ok"] &= not av["missing"]
@@ -139,18 +141,25 @@ def cmd_diagnose(a):
     _show(out)
 
 
+def _pair_corpus(a):
+    """Records of the requested splits. dev_probe is cut out of dev exactly as in training."""
+    from .corpora import load_corpus, partition_dev
+    from .records import DEV
+    cfg = _config(a)
+    corpus = load_corpus(cfg, tuple(dict.fromkeys(DEV if s == "dev_probe" else s for s in a.split)))
+    return partition_dev(corpus, cfg.data.dev_split)[0] if "dev_probe" in a.split else corpus
+
+
 def cmd_make_pairs(a):
-    from .corpora import load_corpus
     from .pairs import make_pairs, processor
+    corpus = _pair_corpus(a)
     fn, tool, family = processor(a.operator, a.source, a.device)
-    corpus = load_corpus(_config(a), tuple(a.split))
     _show(make_pairs(corpus, a.split, a.operator, family, fn, tool, [_params(p) for p in a.params or [""]], a.out))
 
 
 def cmd_register_pairs(a):
-    from .corpora import load_corpus
     from .pairs import register_pairs
-    corpus = load_corpus(_config(a), tuple(a.split))
+    corpus = _pair_corpus(a)
     _show(register_pairs(corpus, a.split, a.operator, a.family, a.processed_dir, a.tool, _params(a.params),
                          a.preserves_source == "yes", a.delay))
 
@@ -242,7 +251,7 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--seed", type=int, default=0)
     s = add("make-pairs", cmd_make_pairs, "run a built-in codec or enhancer over a split and index the pairs", True)
     s.add_argument("--operator", required=True)
-    s.add_argument("--split", action="append", required=True, choices=["train", "dev", "eval"], help="repeatable")
+    s.add_argument("--split", action="append", required=True, choices=PAIR_SPLITS, help="repeatable; dev includes dev_probe")
     s.add_argument("--params", action="append", help="e.g. n_codebooks=8 (repeat for several settings)")
     s.add_argument("--out", required=True)
     s.add_argument("--source", help="local model directory instead of the default repository")
@@ -251,7 +260,7 @@ def parser() -> argparse.ArgumentParser:
     for flag in ("--operator", "--processed-dir", "--tool"):
         s.add_argument(flag, required=True)
     s.add_argument("--family", required=True, choices=["F1", "F2", "F3", "F4", "F5"])
-    s.add_argument("--split", action="append", required=True, choices=["train", "dev", "eval"], help="repeatable")
+    s.add_argument("--split", action="append", required=True, choices=PAIR_SPLITS, help="repeatable; dev includes dev_probe")
     s.add_argument("--preserves-source", required=True, choices=["yes", "no"], help="speaker and content preserved?")
     s.add_argument("--params", default="", help="name=value,name=value")
     s.add_argument("--delay", type=int, help="known delay in samples; default: estimated per file")

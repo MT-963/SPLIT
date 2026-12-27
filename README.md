@@ -82,16 +82,17 @@ python -m splitlib trace -c configs/pilot_f3.yaml -c configs/local.yaml
 **Processed views.** F1, F2 and F5 run online. F4 (training) and F3 (evaluation only) are prepared once:
 
 ```
-# F3, dev only: DAC through transformers. Training never opens this manifest.
-python -m splitlib make-pairs -c configs/pilot_f3.yaml -c configs/local.yaml --operator dac_16k --split dev --params n_codebooks=12 --out /data/split_pairs/dac --device cuda
+# F3, dev_probe only: DAC through transformers. Training never opens this manifest.
+python -m splitlib make-pairs -c configs/pilot_f3.yaml -c configs/local.yaml --operator dac_16k --split dev_probe --params n_codebooks=12 --out /data/split_pairs/dac --device cuda
 
-# F4, train and dev: MetricGAN+ through SpeechBrain (extra dependency: pip install speechbrain)
-python -m splitlib make-pairs -c configs/pilot_f3.yaml -c configs/local.yaml --operator metricganplus --split train --split dev --out /data/split_pairs/metricgan --device cuda
+# F4, train and dev_probe: MetricGAN+ through SpeechBrain (extra dependency: pip install speechbrain)
+python -m splitlib make-pairs -c configs/pilot_f3.yaml -c configs/local.yaml --operator metricganplus --split train --split dev_probe --out /data/split_pairs/metricgan --device cuda
 
 python -m splitlib audit -c configs/pilot_f3.yaml -c configs/local.yaml --pairs
 ```
 
-`make-pairs` continues an interrupted build. Files made with another tool are indexed with `register-pairs` (same
+dev_select and dev_cal are only ever scored as references, so they need no pairs. `make-pairs` continues an
+interrupted build. Files made with another tool are indexed with `register-pairs` (same
 names `<utt>.wav` or `<utt>.flac`, 16 kHz mono).
 
 Without F4 files, add `-c configs/reduced_no_f4.yaml` to every command. That is the reduced exploratory fold of
