@@ -15,6 +15,20 @@ def test_extract_paired_fraction(tmp_path, tok, rule):
         assert len(res["groups"][r]) == 12
 
 
+def test_released_layout_every_single_root_has_its_c00_file(tmp_path):
+    """The real eval protocol: 12 conditions, or C00 plus exactly one coded copy."""
+    txt = eval_protocol(200, 0.2, "-", single_with_c00=True)
+    p = tmp_path / "eval.txt"; p.write_text(txt)
+    s = extract_paired(read_protocol(p))["summary"]
+    assert (s["n_paired_roots"], s["n_single_roots"], s["n_single_roots_with_c00"], s["n_excluded_roots"]) == \
+        (40, 160, 160, 0)
+    assert "C00" not in s["single_condition_counts"] and sum(s["single_condition_counts"].values()) == 160
+    lines = txt.splitlines()
+    parts = lines[-1].split(); parts[7] = "A99"          # the coded copy contradicts its C00 file
+    p.write_text("\n".join([*lines[:-1], " ".join(parts)]) + "\n")
+    assert "inconsistent" in next(iter(extract_paired(read_protocol(p))["excluded"].values()))
+
+
 def test_inconsistent_group_excluded(tmp_path):
     txt = eval_protocol(50, 0.2).splitlines()
     parts = txt[3].split(); parts[8] = "bonafide" if parts[8] == "spoof" else "spoof"

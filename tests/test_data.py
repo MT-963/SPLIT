@@ -360,5 +360,15 @@ def test_neural_codec_wiring_with_random_weights():
             NeuralCodec(op, model=model)(x, {"wrong": 1})
 
 
+def test_pairs_for_dev_cover_declared_partitions(make_cfg, tmp_path):
+    """A manifest may declare dev_select/dev_cal/dev_probe itself; `dev` still means all of them."""
+    cfg = make_cfg()
+    corpus, _ = partition_dev(load_corpus(cfg, ("train", "dev")), cfg.data.dev_split)
+    out = make_pairs(corpus, ["train", "dev"], "g711_mulaw", "F2", lambda x, p: x, "identity for a test", [{}], tmp_path)
+    assert out["rows"] == 48 + 72
+    with pytest.raises(ProcessingError, match="no reference utterances in .'eval'."):
+        make_pairs(corpus, ["dev", "eval"], "mimi", "F3", lambda x, p: x, "identity for a test", [{}], tmp_path)
+
+
 def test_resample_preserves_duration():
     assert resample_to(speech(16000), 16000, 24000).size == 24000

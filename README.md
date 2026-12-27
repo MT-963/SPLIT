@@ -3,8 +3,11 @@
 Research code for the first experiment: **ASVspoof 5 Track 1, neural codecs (F3) held out, preset B against
 preset E**. Frontend, backend, corpus, processing, objective and training policy are changed in YAML only.
 
-**Status.** Everything runs and is tested on synthetic fixtures and randomly initialised encoders. No real
-corpus, pretrained checkpoint or GPU has been used yet, and there is no research result in this repository.
+**Status.** Tested on synthetic fixtures. The ASVspoof 5 partitions in `data_splits/` come from the official protocols.
+On 2026-12-27 the whole path (pairs with MetricGAN+ and DAC, training B and E, calibration, evaluation on dev_probe)
+ran on 416 real ASVspoof 5 files with the pretrained wav2vec 2.0 Base weights, on CPU, for 10 updates with 8 parents.
+That shows that it runs, nothing else. Not used yet: a GPU, AMP on a GPU, the full audio. There is no research result
+in this repository.
 
 ## Setup
 
@@ -44,7 +47,7 @@ This is the only file with machine paths. Copy `configs/local.example.yaml` to `
 
 ```
 python scripts/get_asvspoof5.py --out /data/asvspoof5
-python -m splitlib split -c configs/pilot_f3.yaml -c configs/local.yaml --out data_splits
+python -m splitlib split -c configs/pilot_f3.yaml -c configs/local.yaml --out my_splits
 python -m splitlib audit -c configs/pilot_f3.yaml -c configs/local.yaml
 ```
 
@@ -64,26 +67,35 @@ No speaker is in two partitions, and each dev partition has the same share of fe
 writes one CSV per partition, `speakers.csv` and `report.json`. Training derives the same partitions from the same
 seed: `splits_sha256` in `report.json` must equal the value in every `run.json`.
 
+`data_splits/` already holds the result for the released protocols: `report.json`, `speakers.csv`, and the official
+paired evaluation roots (`scripts/extract_protocol.py`, metadata only). `split` never overwrites, so write to a new
+directory to check it. In the eval protocol every root has its uncoded C00 file: 33,757 roots have all twelve
+conditions, 137,845 have C00 and one coded copy. ASVspoof 5 is distributed under ODC-By 1.0
+(https://doi.org/10.5281/zenodo.14498691).
+
 ## F3 pilot, B against E
 
 ```
 python -m splitlib trace -c configs/pilot_f3.yaml -c configs/local.yaml
 ```
 
-**Processed views.** F1, F2 and F5 run online. F4 (training) and F3 (evaluation only) need files:
+**Processed views.** F1, F2 and F5 run online. F4 (training) and F3 (evaluation only) are prepared once:
 
 ```
 # F3, dev only: DAC through transformers. Training never opens this manifest.
 python -m splitlib make-pairs -c configs/pilot_f3.yaml -c configs/local.yaml --operator dac_16k --split dev --params n_codebooks=12 --out /data/split_pairs/dac --device cuda
 
-# F4, train and dev: enhance every file with your tool (e.g. MetricGAN+), keep the names <utt>.wav or <utt>.flac, 16 kHz mono
-python -m splitlib register-pairs -c configs/pilot_f3.yaml -c configs/local.yaml --operator metricganplus --family F4 --split train --split dev --processed-dir /data/split_pairs/metricgan --tool "speechbrain/metricgan-plus-voicebank <version>" --preserves-source yes
+# F4, train and dev: MetricGAN+ through SpeechBrain (extra dependency: pip install speechbrain)
+python -m splitlib make-pairs -c configs/pilot_f3.yaml -c configs/local.yaml --operator metricganplus --split train --split dev --out /data/split_pairs/metricgan --device cuda
 
 python -m splitlib audit -c configs/pilot_f3.yaml -c configs/local.yaml --pairs
 ```
 
-Without F4 files, add `-c configs/reduced_no_f4.yaml` to every command. That is the reduced exploratory fold
-of design v3.2, not a full LOFO fold, and the run is labelled as such.
+`make-pairs` continues an interrupted build. Files made with another tool are indexed with `register-pairs` (same
+names `<utt>.wav` or `<utt>.flac`, 16 kHz mono).
+
+Without F4 files, add `-c configs/reduced_no_f4.yaml` to every command. That is the reduced exploratory fold of
+design v3.2, not a full LOFO fold, and the run is labelled as such.
 
 **Train.** `tau` is calibrated once on dev_cal when training ends.
 
@@ -100,7 +112,7 @@ An out-of-memory error stops the run; batches are never shrunk silently.
 ```
 python -m splitlib train --resume <run_dir>
 python -m splitlib calibrate --run <run_dir>
-python -m splitlib plan-eval -c configs/pilot_f3.yaml -c configs/local.yaml --partition dev_probe --conditions reference,F1,F2,F3,F5 --out plans/f3_dev_probe.jsonl
+python -m splitlib plan-eval -c configs/pilot_f3.yaml -c configs/local.yaml --partition dev_probe --conditions reference,F1,F2,F3,F4,F5 --out plans/f3_dev_probe.jsonl
 python -m splitlib evaluate --run <run_dir_B> --plan plans/f3_dev_probe.jsonl --embeddings
 python -m splitlib evaluate --run <run_dir_E> --plan plans/f3_dev_probe.jsonl --embeddings
 python -m splitlib diagnose --eval-dir <run_dir>/eval/<plan folder>
@@ -170,6 +182,7 @@ Full matrix, dry run only: `python -m splitlib matrix -c configs/pilot_f3.yaml -
 | Small groups | error | skipped and counted | error |
 | wav2vec 2.0 Base corpus | check eligibility | fairseq file listed | HF file marked compliant by inference: its card only tags LibriSpeech |
 | AASIST readout dropout | open | open | 0 instead of 0.5: independent masks on two views add noise to L_inv and can satisfy L_var |
+| Learning rates | 1e-5 SSL, 1e-4 other | open | as specified. On one fixed real batch the loss fell from 0.76 to 0.20 in 42 updates; with 5e-5 / 1e-3 it stayed near chance |
 | Update budget | explicit | set after S1 | 6000 updates, a starting value and not tuned |
 
 ## Layout

@@ -34,7 +34,7 @@ with open(out / "eval_root_map.csv", "w", newline="") as fh:
 (out / "E_single_roots.txt").write_text("\n".join(res["single"]) + "\n")
 (out / "eval_excluded_roots.json").write_text(json.dumps(res["excluded"], indent=2))
 
-log = {"protocol_file": str(a.protocol), "protocol_sha256": sha256_file(a.protocol),
+log = {"protocol_file": Path(a.protocol).name, "protocol_sha256": sha256_file(a.protocol),
        "summary": res["summary"],
        "outputs": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                    for p in [out / "eval_root_map.csv", out / "locked" / "E_paired_roots.txt",

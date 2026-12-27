@@ -1,0 +1,106 @@
+{
+  "corpus": "asvspoof5",
+  "dev_source": "split_speakers",
+  "dev_split": {
+    "seed": 20261217,
+    "dev_select": 0.4,
+    "dev_cal": 0.3,
+    "dev_probe": 0.3
+  },
+  "protocol_sha256": {
+    "train": "5d66be5e63ad671c1788464397d6b7caaab816e0ceeab27935dd43f6d055fa94",
+    "dev": "c24ee1b9ad9697e63f7ad52fd89bcdbc44a401cadebba31493c1476dffb43fc1"
+  },
+  "splits_sha256": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+  "partitions": {
+    "train": {
+      "speakers": 400,
+      "speakers_by_gender": {
+        "F": 196,
+        "M": 204
+      },
+      "utterances": 182357,
+      "bonafide": 18797,
+      "spoof": 163560,
+      "attacks": {
+        "A01": 20445,
+        "A02": 20445,
+        "A03": 20445,
+        "A04": 20445,
+        "A05": 20445,
+        "A06": 20445,
+        "A07": 20445,
+        "A08": 20445
+      },
+      "missing_dev_attacks": []
+    },
+    "dev_select": {
+      "speakers": 314,
+      "speakers_by_gender": {
+        "F": 157,
+        "M": 157
+      },
+      "utterances": 58991,
+      "bonafide": 12719,
+      "spoof": 46272,
+      "attacks": {
+        "A09": 5784,
+        "A10": 5784,
+        "A11": 5784,
+        "A12": 5784,
+        "A13": 5784,
+        "A14": 5784,
+        "A15": 5784,
+        "A16": 5784
+      },
+      "missing_dev_attacks": []
+    },
+    "dev_cal": {
+      "speakers": 235,
+      "speakers_by_gender": {
+        "F": 117,
+        "M": 118
+      },
+      "utterances": 42266,
+      "bonafide": 9282,
+      "spoof": 32984,
+      "attacks": {
+        "A09": 4123,
+        "A10": 4123,
+        "A11": 4123,
+        "A12": 4123,
+        "A13": 4123,
+        "A14": 4123,
+        "A15": 4123,
+        "A16": 4123
+      },
+      "missing_dev_attacks": []
+    },
+    "dev_probe": {
+      "speakers": 236,
+      "speakers_by_gender": {
+        "F": 118,
+        "M": 118
+      },
+      "utterances": 39693,
+      "bonafide": 9333,
+      "spoof": 30360,
+      "attacks": {
+        "A09": 3795,
+        "A10": 3795,
+        "A11": 3795,
+        "A12": 3795,
+        "A13": 3795,
+        "A14": 3795,
+        "A15": 3795,
+        "A16": 3795
+      },
+      "missing_dev_attacks": []
+    }
+  },
+  "warnings": [],
+  "not_performed": [
+    "missing-audio check not performed (no roots given)",
+    "identity of one real person under two speaker ids cannot be detected"
+  ]
+}

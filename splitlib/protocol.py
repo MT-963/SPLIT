@@ -102,8 +102,10 @@ def group_by_root(rows: list[Row]) -> dict[str, list[Row]]:
 
 
 def extract_paired(rows: list[Row], c00_rule: str | None = None) -> dict:
-    """Split eval roots into E-paired (exactly one row per C00..C11) and E-single.
+    """Split eval roots into E-paired (exactly one row per C00..C11) and E-single (one coded condition).
 
+    In the released protocol (Zenodo 14498691) every root has its uncoded C00 file: 33,757 roots have all
+    twelve conditions and 137,845 have C00 plus exactly one coded copy, so E-single is also reference-matched.
     Returns a dict with root lists, excluded roots with reasons, and a summary.
     """
     evidence = {}
@@ -121,7 +123,8 @@ def extract_paired(rows: list[Row], c00_rule: str | None = None) -> dict:
         if any(c > 1 for c in cnt.values()):
             excluded[root] = f"duplicate conditions {dict(cnt)}"
             continue
-        if sorted(cnt) != ALL_CONDITIONS:
+        coded = [c for c in conds if c != "C00"]
+        if sorted(cnt) != ALL_CONDITIONS and len(coded) != 1:
             excluded[root] = f"partial condition set ({len(cnt)} of 12)"
             continue
         bad = [f for f in CONSISTENT_FIELDS if len({getattr(m, f) for m in members}) != 1]
@@ -133,7 +136,7 @@ def extract_paired(rows: list[Row], c00_rule: str | None = None) -> dict:
         if root_is_member and c00_member.FLAC_FILE_NAME != root:
             excluded[root] = "root file exists but is not the C00 member"
             continue
-        paired.append(root)
+        (single if len(coded) == 1 else paired).append(root)
 
     n_roots = len(groups)
     summary = {
@@ -148,7 +151,9 @@ def extract_paired(rows: list[Row], c00_rule: str | None = None) -> dict:
         "paired_key_counts": dict(Counter(groups[r][0].KEY for r in paired)),
         "single_key_counts": dict(Counter(groups[r][0].KEY for r in single)),
         "paired_attack_counts": dict(Counter(groups[r][0].ATTACK_LABEL for r in paired)),
-        "single_condition_counts": dict(Counter(condition_of(groups[r][0], c00_rule) for r in single)),
+        "single_condition_counts": dict(sorted(Counter(
+            max(condition_of(m, c00_rule) for m in groups[r]) for r in single).items())),
+        "n_single_roots_with_c00": sum(len(groups[r]) == 2 for r in single),
         "expected_paired_fraction": "about 0.20 (arXiv 2502.08857 Sec. 4.1)",
     }
     return {"paired": sorted(paired), "single": sorted(single),

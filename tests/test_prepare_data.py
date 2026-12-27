@@ -150,3 +150,47 @@ def test_fetch_unpacks_counts_and_skips_finished_archives(get, server, tmp_path,
     (tmp_path / "x" / "2.flac").unlink()
     with pytest.raises(SystemExit, match="2 .flac files, expected 3"):
         get.fetch("x", tmp_path, keep=False, url=url)
+
+
+# ---------------------------------------------------------------- F4 enhancement
+HYPERPARAMS = """
+window_fn: !name:torch.hamming_window
+compute_stft: !new:speechbrain.processing.features.STFT
+    {sample_rate: 16000, n_fft: 512, win_length: 32, hop_length: 16, window_fn: !ref <window_fn>}
+compute_istft: !new:speechbrain.processing.features.ISTFT
+    {sample_rate: 16000, n_fft: 512, win_length: 32, hop_length: 16, window_fn: !ref <window_fn>}
+spectral_magnitude: !name:speechbrain.processing.features.spectral_magnitude
+    power: 0.5
+resynth: !name:speechbrain.processing.signal_processing.resynthesize
+    stft: !ref <compute_stft>
+    istft: !ref <compute_istft>
+enhance_model: !new:speechbrain.lobes.models.MetricGAN.EnhancementGenerator
+    {input_size: 257, hidden_size: 200, num_layers: 2, dropout: 0}
+modules:
+    enhance_model: !ref <enhance_model>
+pretrainer: !new:speechbrain.utils.parameter_transfer.Pretrainer
+    loadables:
+        enhance_model: !ref <enhance_model>
+"""
+
+
+def test_metricganplus_call_path_with_random_weights(tmp_path):
+    """The published architecture without the published weights: length, determinism, provenance, errors."""
+    pytest.importorskip("speechbrain")
+    import numpy as np
+    import torch
+    from speechbrain.lobes.models.MetricGAN import EnhancementGenerator
+
+    from splitlib.pairs import processor
+    from splitlib.processing import ProcessingError
+    (tmp_path / "hyperparams.yaml").write_text(HYPERPARAMS)
+    torch.save(EnhancementGenerator(257, 200, 2, 0).state_dict(), tmp_path / "enhance_model.ckpt")
+    run, tool, family = processor("metricganplus", str(tmp_path))
+    x = np.random.default_rng(0).normal(0, 0.1, 20011).astype(np.float32)
+    y = run(x, {})
+    assert family == "F4" and "sha256=" in tool
+    assert y.shape == x.shape and y.dtype == np.float32 and np.isfinite(y).all() and not np.allclose(x, y)
+    assert np.array_equal(y, run(x, {}))
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["enhance_model.ckpt", "hyperparams.yaml"]
+    with pytest.raises(ProcessingError, match="no parameters"):
+        run(x, {"gate": 1})

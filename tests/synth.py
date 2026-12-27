@@ -3,7 +3,7 @@ import random
 from splitlib.protocol import ALL_CONDITIONS
 
 
-def eval_protocol(n_roots=100, paired_frac=0.2, c00_token="C00", seed=0):
+def eval_protocol(n_roots=100, paired_frac=0.2, c00_token="C00", seed=0, single_with_c00=False):
     rng = random.Random(seed)
     lines, k = [], 0
     for i in range(n_roots):
@@ -23,10 +23,10 @@ def eval_protocol(n_roots=100, paired_frac=0.2, c00_token="C00", seed=0):
                     codec, name, seedcol = c, f"E_{900000000 + k:010d}", root
                 lines.append(f"{spk} {name} {g} {codec} {'-' if c == 'C00' else rng.randint(1, 5)} {seedcol} {tag} {att} {key} -")
         else:
-            c = rng.choice(ALL_CONDITIONS)
-            if c == "C00":
+            c = rng.choice(ALL_CONDITIONS[1:] if single_with_c00 else ALL_CONDITIONS)
+            if c == "C00" or single_with_c00:
                 lines.append(f"{spk} {root} {g} {c00_token} - - {tag} {att} {key} -")
-            else:
+            if c != "C00":
                 k += 1
                 lines.append(f"{spk} E_{900000000 + k:010d} {g} {c} 1 {root} {tag} {att} {key} -")
     return "\n".join(lines) + "\n"

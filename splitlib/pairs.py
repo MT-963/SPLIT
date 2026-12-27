@@ -13,6 +13,7 @@ import torch
 from .audio import SAMPLE_RATE, check_audio, estimate_delay, read_audio, resample_to
 from .corpora import Corpus
 from .processing import ONLINE, PAIR_COLUMNS, ProcessingError, apply_online, ffmpeg_version
+from .records import base_split
 from .schedule import stable_hash
 
 MIN_ALIGN_PEAK = 0.3       # below this the correlation peak is not trusted and no delay is removed
@@ -48,22 +49,60 @@ class NeuralCodec:
         return resample_to(y.reshape(-1).float().cpu().numpy(), self.rate, SAMPLE_RATE)
 
 
+# ------------------------------------------------------------------ enhancement (F4) via SpeechBrain
+METRICGAN = ("speechbrain/metricgan-plus-voicebank", "a196ce26b3bdace6fa1d819017584bdbcce462a8")
+
+
+class MetricGANPlus:
+    """MetricGAN+ masking of the log-magnitude spectrum with the noisy phase. Needs `pip install speechbrain`."""
+
+    def __init__(self, source: str | None = None, device: str = "cpu"):
+        import speechbrain
+        from speechbrain.inference.enhancement import SpectralMaskEnhancement
+        from speechbrain.utils.fetching import LocalStrategy
+        repo, revision = METRICGAN
+        files = ["hyperparams.yaml", "enhance_model.ckpt"]
+        if source is None:
+            from huggingface_hub import snapshot_download
+            folder = Path(snapshot_download(repo, revision=revision, allow_patterns=files))
+        else:
+            folder = Path(source)
+        self.model = SpectralMaskEnhancement.from_hparams(source=str(folder), savedir=str(folder),
+                                                          local_strategy=LocalStrategy.NO_LINK,
+                                                          run_opts={"device": device})
+        self.tool = f"speechbrain {speechbrain.__version__} {repo} weights sha256={_sha(folder / files[1])}"
+
+    @torch.no_grad()
+    def __call__(self, x: np.ndarray, params: dict) -> np.ndarray:
+        if params:
+            raise ProcessingError("metricganplus takes no parameters")
+        y = self.model.enhance_batch(torch.from_numpy(x)[None], lengths=torch.ones(1))
+        return y[0].float().cpu().numpy()
+
+
 def processor(op_id: str, source: str | None = None, device: str = "cpu"):
-    """(callable(x, params) -> y, tool description, family) for a built-in codec or online operator."""
+    """(callable(x, params) -> y, tool description, family) for a built-in codec, enhancer or online operator."""
     if op_id in NEURAL:
         codec = NeuralCodec(op_id, source, device)
         return codec, codec.tool, "F3"
+    if op_id == "metricganplus":
+        enhancer = MetricGANPlus(source, device)
+        return enhancer, enhancer.tool, "F4"
     if op_id in ONLINE:
         op = ONLINE[op_id]
         tool = ffmpeg_version() if op.needs_ffmpeg else "splitlib.processing"
         return (lambda x, p: apply_online(op_id, x, p, stable_hash("pairs", op_id, x.size))[0]), tool, op.family
-    raise ProcessingError(f"no built-in processor {op_id!r}; available: {sorted([*NEURAL, *ONLINE])}. "
+    raise ProcessingError(f"no built-in processor {op_id!r}; available: {sorted([*NEURAL, *ONLINE, 'metricganplus'])}. "
                           "Use register-pairs for files made with another tool")
 
 
 # ------------------------------------------------------------------ manifest rows
 def _references(corpus: Corpus, splits: list[str]):
-    return [r for s in splits for r in corpus.split(s) if r.view == "reference"]
+    """Reference utterances of every named split; `dev` includes dev_select / dev_cal / dev_probe rows."""
+    found = {s: [r for r in corpus.records if base_split(r.split) == s and r.view == "reference"] for s in splits}
+    if empty := [s for s, records in found.items() if not records]:
+        raise ProcessingError(f"no reference utterances in {empty}")
+    return [r for records in found.values() for r in records]
 
 
 def _sha(path: Path) -> str:
@@ -123,8 +162,6 @@ def make_pairs(corpus: Corpus, splits: list[str], op_id: str, family: str, proce
                                  corpus.audio_path(record), tool))
                 writer.writerow(rows[-1])
                 fh.flush()
-    if not rows:
-        raise ProcessingError(f"no reference utterances in {splits}")
     return {"manifest": str(manifest), **_summary(rows, clipped)}
 
 
@@ -144,8 +181,6 @@ def register_pairs(corpus: Corpus, splits: list[str], op_id: str, family: str, p
         x, y = read_audio(corpus.audio_path(r)), read_audio(found[0])
         rows.append(_row(r.key, op_id, family, params, found[0], base, preserves_source, x, y,
                          corpus.audio_path(r), tool, delay))
-    if not rows:
-        raise ProcessingError(f"no reference utterances in {splits}")
     with open(manifest, "w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, PAIR_COLUMNS)
         writer.writeheader()

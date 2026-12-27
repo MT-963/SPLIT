@@ -35,7 +35,7 @@ def cmd_config(a):
 
 def cmd_audit(a):
     from .corpora import load_corpus, partition_dev
-    from .records import DEV, EVAL, TRAIN, audit
+    from .records import DEV, EVAL, TRAIN, audit, base_split
     cfg = _config(a)
     corpus = load_corpus(cfg, (TRAIN, DEV, EVAL) if a.include_eval else (TRAIN, DEV))
     report = audit(corpus.records, corpus.roots, cfg.data.allowed_speaker_overlap)
@@ -47,7 +47,8 @@ def cmd_audit(a):
         fold = Fold(cfg.processing.held_out, tuple(cfg.processing.omit))
         for name, families, split in (("training", fold.seen, TRAIN), ("held_out", (fold.held_out,), DEV)):
             ops = OperatorSet(cfg.processing.operators, families)
-            av = ops.availability([r.key for r in corpus.split(split) if r.view == "reference"])
+            av = ops.availability([r.key for r in corpus.records if base_split(r.split) == split
+                                   and r.view == "reference"])
             report[f"pairs_{name}"] = {"families": list(families), "split": split, "excluded": len(av["excluded"]),
                                        "missing": {k: len(v) for k, v in av["missing"].items()}, **ops.provenance()}
             report["ok"] &= not av["missing"]
@@ -143,7 +144,7 @@ def cmd_make_pairs(a):
     from .pairs import make_pairs, processor
     fn, tool, family = processor(a.operator, a.source, a.device)
     corpus = load_corpus(_config(a), tuple(a.split))
-    _show(make_pairs(corpus, a.split, a.operator, family, fn, tool, [_params(p) for p in a.params], a.out))
+    _show(make_pairs(corpus, a.split, a.operator, family, fn, tool, [_params(p) for p in a.params or [""]], a.out))
 
 
 def cmd_register_pairs(a):
@@ -239,10 +240,10 @@ def parser() -> argparse.ArgumentParser:
     s = add("diagnose", cmd_diagnose, "geometry and leakage probes on exported embeddings")
     s.add_argument("--eval-dir", required=True)
     s.add_argument("--seed", type=int, default=0)
-    s = add("make-pairs", cmd_make_pairs, "run a built-in codec over a split and index the pairs", True)
+    s = add("make-pairs", cmd_make_pairs, "run a built-in codec or enhancer over a split and index the pairs", True)
     s.add_argument("--operator", required=True)
     s.add_argument("--split", action="append", required=True, choices=["train", "dev", "eval"], help="repeatable")
-    s.add_argument("--params", action="append", required=True, help="e.g. n_codebooks=8 (repeat for several settings)")
+    s.add_argument("--params", action="append", help="e.g. n_codebooks=8 (repeat for several settings)")
     s.add_argument("--out", required=True)
     s.add_argument("--source", help="local model directory instead of the default repository")
     s.add_argument("--device", default="cpu")

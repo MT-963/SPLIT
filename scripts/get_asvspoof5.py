@@ -19,7 +19,7 @@ from pathlib import Path
 URL = "https://zenodo.org/records/14498691/files/{}?download=1"
 # part -> (folder made by unpacking, .flac files in it, GB, {archive: md5}); counts and MD5 from the Zenodo record
 PARTS = {
-    "protocols": ("ASVspoof5_protocols", 0, 0.03, {"ASVspoof5_protocols.tar.gz": "865d0e894ea9f686f0f37e5ae3ae3616"}),
+    "protocols": (".", 0, 0.03, {"ASVspoof5_protocols.tar.gz": "865d0e894ea9f686f0f37e5ae3ae3616"}),
     "train": ("flac_T", 182357, 37.5, {
         "flac_T_aa.tar": "b0cc86b14826a7701b52aad4f53daf9c", "flac_T_ab.tar": "d05be3f4be7a343fdbdd0ed29fdff2e1",
         "flac_T_ac.tar": "70d1ba4ad75a20aef3dae541fbd321e3", "flac_T_ad.tar": "c9bb56af2cc410d98338d74babcb95c9",

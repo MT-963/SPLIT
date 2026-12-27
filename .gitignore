@@ -14,3 +14,6 @@ registries/checkpoint_lock.json
 # utterance lists written by `splitlib split` (rebuilt from the protocols; report.json and speakers.csv are kept)
 /data_splits/train.csv
 /data_splits/dev_*.csv
+/data_splits/eval_root_map.csv
+/data_splits/E_single_roots.txt
+/my_splits/

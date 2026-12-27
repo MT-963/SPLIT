@@ -4,9 +4,9 @@ data:
   corpus:
     name: asvspoof5
     protocols:
-      train: /data/asvspoof5/ASVspoof5_protocols/ASVspoof5.train.tsv
-      dev: /data/asvspoof5/ASVspoof5_protocols/ASVspoof5.dev.track_1.tsv
-      # eval: /data/asvspoof5/ASVspoof5_protocols/ASVspoof5.eval.track_1.tsv
+      train: /data/asvspoof5/ASVspoof5.train.tsv
+      dev: /data/asvspoof5/ASVspoof5.dev.track_1.tsv
+      # eval: /data/asvspoof5/ASVspoof5.eval.track_1.tsv
     audio_roots:
       train: /data/asvspoof5/flac_T
       dev: /data/asvspoof5/flac_D
