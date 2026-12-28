@@ -1,19 +1,76 @@
+# ---- Python
 __pycache__/
-*.pyc
-.pytest_cache/
+*.py[cod]
+*.egg-info/
+build/
+dist/
 .venv/
-runs/
-data/
-/data_cache/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# ---- Secrets: never in git
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# ---- This machine only
 configs/local.yaml
 registries/checkpoint_lock.json
+
+# ---- Audio, corpus and archives
+/data/
+/data_cache/
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.opus
+*.tar
+*.tar.gz
+*.zip
+
+# ---- Model weights
 *.pt
 *.pth
 *.bin
+*.ckpt
 *.safetensors
-# utterance lists written by `splitlib split` (rebuilt from the protocols; report.json and speakers.csv are kept)
+*.onnx
+
+# ---- Run output. Small result files are copied to experiments/ (layout: experiments/README.md)
+runs/
+/plans/
+/smoke_out/
+/swaps_out/
+/split_work/
+/matrix.json
+embeddings.npz
+scores.csv
+cm_scores.tsv
+excluded_parents.txt
+*.log
+*.tmp
+
+# ---- Utterance lists written by `splitlib split` (rebuilt from the protocols; report.json and speakers.csv are kept)
 /data_splits/train.csv
 /data_splits/dev_*.csv
 /data_splits/eval_root_map.csv
 /data_splits/E_single_roots.txt
 /my_splits/
+
+# ---- Editors and operating systems
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
