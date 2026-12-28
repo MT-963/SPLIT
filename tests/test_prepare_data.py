@@ -142,14 +142,33 @@ def test_fetch_unpacks_counts_and_skips_finished_archives(get, server, tmp_path,
     md5 = {n: hashlib.md5(d).hexdigest() for n, d in server.files.items()}
     url = f"http://127.0.0.1:{server.server_port}/{{}}"
     monkeypatch.setitem(get.PARTS, "x", ("x", 3, 0.0, md5))
-    assert get.fetch("x", tmp_path, keep=False, url=url) == tmp_path / "x"
+    assert get.fetch("x", tmp_path, keep=False, urls=[url]) == tmp_path / "x"
     assert sorted(p.name for p in (tmp_path / "x").iterdir()) == ["1.flac", "2.flac", "3.flac"]
     assert not list(tmp_path.glob("*.tar"))
-    get.fetch("x", tmp_path, keep=False, url=url)
+    get.fetch("x", tmp_path, keep=False, urls=[url])
     assert len(server.requests) == 2
+    cache, first, second = tmp_path / "cache", tmp_path / "1", tmp_path / "2"
+    for out in (first, second):                                # the second machine downloads nothing
+        out.mkdir()
+        get.fetch("x", out, keep=False, urls=[url], cache=cache)
+        assert len(list((out / "x").iterdir())) == 3 and len(server.requests) == 4
+    (cache / "x_aa.tar").write_bytes(b"cut")                   # a damaged copy is replaced
+    get.fetch("x", tmp_path / "3", keep=False, urls=[url], cache=cache)
+    assert len(server.requests) == 5 and (cache / "x_aa.tar").read_bytes() == server.files["x_aa.tar"]
     (tmp_path / "x" / "2.flac").unlink()
     with pytest.raises(SystemExit, match="2 .flac files, expected 3"):
-        get.fetch("x", tmp_path, keep=False, url=url)
+        get.fetch("x", tmp_path, keep=False, urls=[url])
+
+
+def test_download_falls_back_to_the_second_source(get, server, tmp_path):
+    good, bad = b"right" * 100, b"wrong" * 100
+    server.files |= {"good/a.tar": good, "bad/a.tar": bad}
+    base = f"http://127.0.0.1:{server.server_port}"
+    md5 = hashlib.md5(good).hexdigest()
+    get.download_any("a.tar", tmp_path / "a.tar", md5, [base + "/bad/{}", base + "/good/{}"], pause=0)
+    assert (tmp_path / "a.tar").read_bytes() == good and len(server.requests) == 4
+    with pytest.raises(SystemExit, match="MD5"):
+        get.download_any("a.tar", tmp_path / "b.tar", md5, [base + "/bad/{}"], pause=0)
 
 
 # ---------------------------------------------------------------- F4 enhancement

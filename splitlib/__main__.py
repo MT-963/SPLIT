@@ -153,8 +153,12 @@ def _pair_corpus(a):
 def cmd_make_pairs(a):
     from .pairs import make_pairs, processor
     corpus = _pair_corpus(a)
+    k, n = map(int, a.shard.split("/"))
+    if not 0 <= k < n:
+        raise ValueError(f"--shard {a.shard}: expected k/n with 0 <= k < n")
     fn, tool, family = processor(a.operator, a.source, a.device)
-    _show(make_pairs(corpus, a.split, a.operator, family, fn, tool, [_params(p) for p in a.params or [""]], a.out))
+    _show(make_pairs(corpus, a.split, a.operator, family, fn, tool, [_params(p) for p in a.params or [""]], a.out,
+                     shard=(k, n)))
 
 
 def cmd_register_pairs(a):
@@ -256,6 +260,7 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--out", required=True)
     s.add_argument("--source", help="local model directory instead of the default repository")
     s.add_argument("--device", default="cpu")
+    s.add_argument("--shard", default="0/1", metavar="K/N", help="only part K (from 0) of N; one --out per part")
     s = add("register-pairs", cmd_register_pairs, "index processed files made with another tool", True)
     for flag in ("--operator", "--processed-dir", "--tool"):
         s.add_argument(flag, required=True)

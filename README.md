@@ -73,6 +73,21 @@ directory to check it. In the eval protocol every root has its uncoded C00 file:
 conditions, 137,845 have C00 and one coded copy. ASVspoof 5 is distributed under ODC-By 1.0
 (https://doi.org/10.5281/zenodo.14498691).
 
+## The whole pilot on RunPod
+
+Two commands, each of which continues where it stopped and stops the pod at the end (`--keep-on` prevents that):
+
+```
+bash scripts/runpod.sh prepare     # cheap GPU: check, corpus, F4 and F3 pairs, all packed on the volume
+bash scripts/runpod.sh train       # B and E with seed 0, then dev_probe; --seeds 0,1,2 for more
+```
+
+The pod needs a CUDA PyTorch image, a container disk of 160 GB and a persistent volume at `/workspace` (a global volume
+is enough: about 115 GB in whole files). Clone the repository outside `/workspace`. Work happens on the container disk;
+archives, pairs, checkpoints and `results/summary.csv` go to `/workspace/split`. The GPU check runs real training steps
+on random audio and prints a minimum time and price before anything is downloaded; it turns on gradient checkpointing
+if the batch does not fit. Set `HF_TOKEN` if Hugging Face limits the download. Details: `scripts/pod.py`.
+
 ## F3 pilot, B against E
 
 ```

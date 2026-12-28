@@ -129,8 +129,9 @@ def _summary(rows: list[dict], clipped: int = 0) -> dict:
 
 
 def make_pairs(corpus: Corpus, splits: list[str], op_id: str, family: str, process, tool: str, params_list: list[dict],
-               out_dir: str | Path, preserves_source: bool = True) -> dict:
-    """Process every reference utterance of `splits`. An interrupted build continues where it stopped."""
+               out_dir: str | Path, preserves_source: bool = True, shard: tuple[int, int] = (0, 1)) -> dict:
+    """Process every reference utterance of `splits`. An interrupted build continues where it stopped.
+    `shard=(k, n)` takes every n-th utterance from the k-th on; each shard needs its own `out_dir` (merge_pairs)."""
     out_dir = Path(out_dir)
     manifest = out_dir / f"{op_id}.csv"
     (out_dir / "audio" / op_id).mkdir(parents=True, exist_ok=True)
@@ -146,7 +147,7 @@ def make_pairs(corpus: Corpus, splits: list[str], op_id: str, family: str, proce
         writer = csv.DictWriter(fh, PAIR_COLUMNS)
         writer.writeheader()
         writer.writerows(rows)
-        for record in _references(corpus, splits):
+        for record in _references(corpus, splits)[shard[0]::shard[1]]:
             x = None
             for params in params_list:
                 text = json.dumps(params, sort_keys=True)
@@ -164,6 +165,25 @@ def make_pairs(corpus: Corpus, splits: list[str], op_id: str, family: str, proce
                 writer.writerow(rows[-1])
                 fh.flush()
     return {"manifest": str(manifest), **_summary(rows, clipped)}
+
+
+def merge_pairs(manifests: list[str | Path], out: str | Path) -> int:
+    """One manifest over several shards. Audio stays where it is, below the folder of `out`."""
+    out, rows = Path(out), []
+    for manifest in map(Path, manifests):
+        with open(manifest, encoding="utf-8", newline="") as fh:
+            for r in csv.DictReader(fh):
+                path = manifest.parent / r["path"]
+                if not path.is_file():
+                    raise ProcessingError(f"{manifest}: {r['path']} is missing")
+                rows.append({**r, "path": path.relative_to(out.parent).as_posix()})
+    if len({(r["parent_key"], r["params"]) for r in rows}) != len(rows):
+        raise ProcessingError(f"{out}: the shards overlap")
+    with open(out, "w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, PAIR_COLUMNS)
+        writer.writeheader()
+        writer.writerows(rows)
+    return len(rows)
 
 
 def register_pairs(corpus: Corpus, splits: list[str], op_id: str, family: str, processed_dir: str | Path, tool: str,

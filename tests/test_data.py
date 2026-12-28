@@ -17,7 +17,7 @@ from splitlib.audio import (AudioError, estimate_delay, pad_segment, read_audio,
                             shift_and_fit)
 from splitlib.corpora import load_corpus, partition_dev
 from splitlib.folds import FAMILIES, Fold, FoldError
-from splitlib.pairs import NeuralCodec, make_pairs, register_pairs
+from splitlib.pairs import NeuralCodec, make_pairs, merge_pairs, register_pairs
 from splitlib.processing import ONLINE, PairIndex, ProcessingError, apply_online, mulaw_decode, mulaw_encode
 from splitlib.records import DataError, audit, fingerprint, read_manifest, write_manifest
 from splitlib.trainer import ExperimentData, RunError
@@ -369,6 +369,23 @@ def test_pairs_for_dev_cover_declared_partitions(make_cfg, tmp_path):
     assert out["rows"] == 48 + 72
     with pytest.raises(ProcessingError, match="no reference utterances in .'eval'."):
         make_pairs(corpus, ["dev", "eval"], "mimi", "F3", lambda x, p: x, "identity for a test", [{}], tmp_path)
+
+
+def test_merged_shards_equal_a_single_build(make_cfg, tmp_path):
+    corpus = load_corpus(make_cfg(), ("train",))
+
+    def build(out, shard):
+        make_pairs(corpus, ["train"], "fixture_codec", "F3", lambda x, p: 0.5 * x, "t", [{}], out, shard=shard)
+        return out / "fixture_codec.csv"
+    build(tmp_path / "whole", (0, 1))
+    parts = [build(tmp_path / f"part{k}", (k, 3)) for k in range(3)]
+    assert merge_pairs(parts, tmp_path / "fixture_codec.csv") == 48
+    whole = PairIndex(tmp_path / "whole" / "fixture_codec.csv", "fixture_codec", "F3").rows
+    merged = PairIndex(tmp_path / "fixture_codec.csv", "fixture_codec", "F3").rows
+    assert {k: [r.sha256 for r in v] for k, v in whole.items()} == {k: [r.sha256 for r in v] for k, v in merged.items()}
+    assert all((tmp_path / r.path).is_file() for v in merged.values() for r in v)
+    with pytest.raises(ProcessingError, match="overlap"):
+        merge_pairs([parts[0], parts[0]], tmp_path / "twice.csv")
 
 
 def test_make_pairs_command_for_dev_probe_only(fx, tmp_path, capsys):
