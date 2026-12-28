@@ -1,0 +1,7 @@
+dev_select EER in % after 500 updates
+  B full run     3.83
+  E full run    19.73
+  C             13.22
+  D             13.98
+  E-all0.1      12.84
+  E-var0.1      11.33
