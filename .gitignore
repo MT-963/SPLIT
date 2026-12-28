@@ -1,19 +1,84 @@
-__pycache__/
-*.pyc
-.pytest_cache/
-.venv/
-runs/
+# ---- secrets: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+*token*.txt
+.netrc
+kaggle.json
+
+# ---- machine-specific settings (template: configs/local.example.yaml)
+configs/local.yaml
+configs/*.local.yaml
+registries/checkpoint_lock.json
+
+# ---- corpus and processed audio: large, and licensed by their owners
 data/
 /data_cache/
-configs/local.yaml
-registries/checkpoint_lock.json
-*.pt
-*.pth
-*.bin
-*.safetensors
-# utterance lists written by `splitlib split` (rebuilt from the protocols; report.json and speakers.csv are kept)
+/split_pairs/
+*.flac
+*.wav
+*.mp3
+*.ogg
+*.opus
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+
+# ---- utterance lists written by `splitlib split`: rebuilt from the protocols
+#      (data_splits/report.json and speakers.csv are kept)
 /data_splits/train.csv
 /data_splits/dev_*.csv
 /data_splits/eval_root_map.csv
 /data_splits/E_single_roots.txt
 /my_splits/
+
+# ---- models and large run outputs: they stay on the RunPod volume
+#      (the small result files belong in experiments/, see experiments/README.md)
+runs/
+/plans/
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+*.onnx
+*.npz
+*.npy
+scores.csv
+excluded_parents.txt
+wandb/
+tensorboard/
+events.out.tfevents.*
+
+# ---- Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# ---- editors, operating systems, temporary files
+.vscode/
+.idea/
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+*.swp
+*.log
+nohup.out
