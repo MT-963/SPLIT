@@ -15,25 +15,46 @@ The run folders are the primary record; this page copies their main numbers.
 | update | 500 | 1000 | 1500 | 2000 | 2500 | 3000 | 3500 | 4000 | 4500 | 5000 | 5500 | 6000 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | B | 3.83 | 4.80 | 3.66 | 5.28 | 7.44 | 3.72 | **2.91** | 23.15 | 4.69 | 8.70 | 8.04 | 5.04 |
-| E | 19.73 | 21.48 | 30.11 | 29.05 | 25.09 | 24.84 | 22.46 | 42.79 | **19.45** | see run | see run | 31.04 |
+| E | 19.73 | 21.48 | 30.11 | 29.05 | 25.09 | 24.84 | 22.46 | 42.79 | **19.45** | 25.19 | 32.28 | 31.04 |
 
 B is unstable between checkpoints (2.91 to 23.15), so a small B/E difference from one seed means nothing.
 E fits the training data (cls loss about 0.004) but does not generalise to dev_select. Cause unknown.
 
-## dev_probe, B (best.pt, update 3500; threshold from dev_cal), in %
-| condition | EER | FRR | SAR |
-|---|---|---|---|
-| reference | 2.64 | 1.58 | 3.71 |
-| F1 | 3.09 | 2.60 | 3.53 |
-| F2 | 2.87 | 1.76 | 4.33 |
-| F3 (held out) | 3.59 | 5.51 | 2.37 |
-| F4 | 3.62 | 3.26 | 4.01 |
-| F5 | 8.62 | 45.83 | 0.70 |
+## dev_probe, in % (best.pt: B update 3500, E update 4500; thresholds from dev_cal)
+| condition | EER B | EER E | FRR B | FRR E | SAR B | SAR E |
+|---|---|---|---|---|---|---|
+| reference | 2.64 | 17.44 | 1.58 | 0.55 | 3.71 | 20.14 |
+| F1 | 3.09 | 17.75 | 2.60 | 2.01 | 3.53 | 20.13 |
+| F2 | 2.87 | 16.41 | 1.76 | 0.39 | 4.33 | 21.97 |
+| F3 (held out) | 3.59 | 14.08 | 5.51 | 2.27 | 2.37 | 15.72 |
+| F4 | 3.62 | 18.30 | 3.26 | 0.60 | 4.01 | 23.55 |
+| F5 | 8.62 | 26.66 | 45.83 | 1.97 | 0.70 | 36.04 |
 
-dev_probe, E: pending.
+**Result: E as designed is worse than B in every condition.** Its FRR on F3 is lower (2.27 against 5.51), but only at a threshold
+that accepts 16 to 36 % of the spoofs in every condition, so this is not an advantage.
+
+## What the embeddings show (`diagnostics.json`, dev_probe)
+| | B | E |
+|---|---|---|
+| share of the first principal component of z_a, bona fide / spoof | 0.937 / 0.982 | 0.9997 / 0.9993 |
+| mean distance between bona fide parents (S) | 0.75 | 13.03 |
+| processing family from z_a, linear probe (chance 0.20) | 0.31 | 0.89 |
+| source class from z_p, linear probe (chance 0.50) | - | 0.87 |
+
+z_a of E has 128 dimensions that are copies of one direction. L_var asks every dimension for a within-group standard deviation of 1 and
+nothing forbids copies, so the hinge is met by stretching both classes along the one direction the classifier uses.
+Hypothesis: this stretching is what mixes the classes on new speakers and attacks. VICReg pairs the variance term with a covariance term
+that forbids it; the design had that term only as an ablation (L_cov).
 
 ## Decisions and why
 - E was left to finish with unchanged settings, so that B and E stay matched.
 - Code review (objective, pairing, evaluation path) on 2026-12-28 found no error that explains E. It was a reading, not a proof.
 - Next, decided after seeing E on dev_select and before any E result on F3: `scripts/screen.py`, 500 updates each of C, D, E with all
   extra weights 0.1, and E with lambda_var 0.1, compared on dev_select only. The held-out family is not used to choose weights.
+- After E's result: two more screening runs, chosen before the first four were known: E with gamma 0.1 and E with lambda_var 0.01.
+- L_cov added to the code (`objective.lambda_cov`, off by default, presets unchanged). To be screened with 0.04, the ratio of VICReg's
+  published weights (25 : 25 : 1), and with 0.2.
+- All choices use dev_select only. These changes were made after seeing E fail and have to be reported as such.
+
+## Screening on dev_select
+Pending.

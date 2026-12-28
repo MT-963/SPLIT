@@ -46,6 +46,10 @@ def resolve_weights(cfg) -> dict[str, float]:
                 raise ConfigError(f"objective.lambda_{name} must be > 0; use another preset to disable it")
         elif value is not None:
             raise ConfigError(f"objective.lambda_{name} is set but preset {cfg.preset} does not use it")
+    if cfg.lambda_cov is not None:
+        if "var" not in active or cfg.lambda_cov <= 0:
+            raise ConfigError("objective.lambda_cov must be > 0 and needs a preset with the variance term (C, D, E)")
+        weights["cov"] = cfg.lambda_cov
     if cfg.gamma <= 0 or cfg.eps <= 0:
         raise ConfigError("objective.gamma and objective.eps must be positive")
     return weights
@@ -91,6 +95,16 @@ def variance_loss(z_a, masks, gamma: float = 1.0, eps: float = 1e-4):
     return torch.stack(terms).mean()
 
 
+def covariance_loss(z_a, masks):
+    """Squared off-diagonal covariances of z_a within each group / d_a (the third VICReg term). Without it the
+    variance hinge can be met by d_a copies of one direction."""
+    terms = []
+    for m in masks:
+        c = cross_covariance(z_a[m], z_a[m])
+        terms.append((c - torch.diag(torch.diagonal(c))).square().sum() / z_a.shape[1])
+    return torch.stack(terms).mean()
+
+
 def cross_covariance(a, b):
     a, b = a - a.mean(0, keepdim=True), b - b.mean(0, keepdim=True)
     return a.T @ b / (a.shape[0] - 1)
@@ -119,6 +133,8 @@ class SplitObjective:
                 counts |= {f"n_source{c}_view{v}": int(m.sum()) for (c, v), m in zip(GROUPS, masks)}
                 raw["inv"] = invariance_loss(z_a, batch.parent_id, batch.view)
                 raw["var"] = variance_loss(z_a, masks, self.gamma, self.eps)
+            if "cov" in self.weights:
+                raw["cov"] = covariance_loss(z_a, masks)
             if "proc" in self.weights:
                 k = out.proc_logits.shape[1]
                 if int(batch.family_index.min()) < 0 or int(batch.family_index.max()) >= k:

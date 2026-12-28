@@ -144,3 +144,22 @@ def test_statistics_stay_float32_under_autocast():
     assert all(v.dtype == torch.float32 for v in r.raw.values())
     plain = SplitObjective(ObjectiveConfig(preset="E"))(out, b)
     assert torch.equal(r.total, plain.total)
+
+
+def test_covariance_term_sees_the_rank_one_solution_of_the_variance_hinge():
+    from splitlib.dist_stats import group_losses
+    from splitlib.objective import covariance_loss, variance_loss
+    out, b = batch()
+    masks = group_masks(b.label, b.view)
+    copies = 2 * torch.randn(b.label.numel(), 1).expand(-1, 16)          # 16 copies of one direction
+    assert variance_loss(copies, masks) == 0 and covariance_loss(copies, masks) > 1
+    r, p = b.view == 0, b.view == 1
+    other = group_losses(out.z_a[r], out.z_a[p], out.z_p[r], out.z_p[p], b.label[r], torch.ones(int(r.sum()), dtype=bool),
+                         n_min=2, use_cov=True)
+    assert torch.allclose(covariance_loss(out.z_a, masks), other.cov, rtol=1e-4)
+    on = SplitObjective(ObjectiveConfig(preset="E", lambda_cov=0.5))(out, b)
+    off = SplitObjective(ObjectiveConfig(preset="E"))(out, b)
+    assert "cov" not in off.raw and torch.allclose(on.total, off.total + 0.5 * on.raw["cov"])
+    for bad in ({"preset": "B", "lambda_cov": 1.0}, {"preset": "E", "lambda_cov": 0.0}):
+        with pytest.raises(ConfigError, match="lambda_cov"):
+            SplitObjective(ObjectiveConfig(**bad))

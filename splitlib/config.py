@@ -95,6 +95,7 @@ class ObjectiveConfig:
     lambda_var: Optional[float] = None
     lambda_proc: Optional[float] = None
     lambda_orth: Optional[float] = None
+    lambda_cov: Optional[float] = None    # not part of any preset: None = off; allowed with C, D and E
     gamma: float = 1.0
     eps: float = 1e-4
 
