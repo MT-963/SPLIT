@@ -1,0 +1,158 @@
+{
+  "track": "C1-C",
+  "run": {
+    "name": "f3-pilot",
+    "out_dir": "/root/split_work/screen/E-all0.1",
+    "seed": 0,
+    "device": "auto",
+    "deterministic": true
+  },
+  "data": {
+    "corpus": {
+      "name": "asvspoof5",
+      "protocols": {
+        "train": "/root/split_work/asvspoof5/ASVspoof5.train.tsv",
+        "dev": "/root/split_work/asvspoof5/ASVspoof5.dev.track_1.tsv"
+      },
+      "audio_roots": {
+        "train": "/root/split_work/asvspoof5/flac_T",
+        "dev": "/root/split_work/asvspoof5/flac_D"
+      }
+    },
+    "duration_s": 4.0,
+    "short_clip": "repeat",
+    "dev_split": {
+      "seed": 20261217,
+      "select": 0.4,
+      "cal": 0.3,
+      "probe": 0.3
+    },
+    "allowed_speaker_overlap": false
+  },
+  "processing": {
+    "held_out": "F3",
+    "omit": [],
+    "operators": [
+      {
+        "id": "mp3_lame",
+        "family": "F1",
+        "source": "online",
+        "params": {
+          "bitrate_kbps": [
+            32,
+            64,
+            128
+          ]
+        },
+        "pairs": null,
+        "length_tolerance": 800
+      },
+      {
+        "id": "opus_libopus",
+        "family": "F1",
+        "source": "online",
+        "params": {
+          "bitrate_kbps": [
+            12,
+            24,
+            32
+          ]
+        },
+        "pairs": null,
+        "length_tolerance": 800
+      },
+      {
+        "id": "g711_mulaw",
+        "family": "F2",
+        "source": "online",
+        "params": {},
+        "pairs": null,
+        "length_tolerance": 800
+      },
+      {
+        "id": "dac_16k",
+        "family": "F3",
+        "source": "precomputed",
+        "params": {},
+        "pairs": "/root/split_work/pairs/dac_16k/dac_16k.csv",
+        "length_tolerance": 800
+      },
+      {
+        "id": "metricganplus",
+        "family": "F4",
+        "source": "precomputed",
+        "params": {},
+        "pairs": "/root/split_work/pairs/metricganplus/metricganplus.csv",
+        "length_tolerance": 800
+      },
+      {
+        "id": "generated_noise",
+        "family": "F5",
+        "source": "online",
+        "params": {
+          "snr_db": [
+            5,
+            10,
+            20
+          ],
+          "colour": [
+            "white",
+            "pink"
+          ]
+        },
+        "pairs": null,
+        "length_tolerance": 800
+      }
+    ]
+  },
+  "model": {
+    "frontend": {
+      "name": "ssl",
+      "backbone": "w2v2_base_ls960_hf",
+      "mode": "full",
+      "layer": "last"
+    },
+    "backend": {
+      "name": "aasist",
+      "readout_dropout": 0.0
+    },
+    "heads": {
+      "dim_a": 128,
+      "dim_p": 32,
+      "depth": 1
+    }
+  },
+  "objective": {
+    "preset": "E",
+    "lambda_inv": 0.1,
+    "lambda_var": 0.1,
+    "lambda_proc": 0.1,
+    "lambda_orth": 0.1,
+    "gamma": 1.0,
+    "eps": 0.0001
+  },
+  "batch": {
+    "parents": 64,
+    "accumulate": 1
+  },
+  "optim": {
+    "lr_ssl": 1e-05,
+    "lr_other": 0.0001,
+    "weight_decay": 0.0001,
+    "grad_clip": 5.0
+  },
+  "train": {
+    "max_updates": 6000,
+    "eval_every": 500,
+    "log_every": 20,
+    "amp": "bf16",
+    "num_workers": 8,
+    "eval_batch": 64
+  },
+  "dcf": {
+    "cost_reject_bonafide": 1.0,
+    "cost_accept_spoof": 10.0,
+    "prior_spoof": 0.05,
+    "source": "asvspoof5 evaluation-package/calculate_metrics.py @ fe23d30 (Cmiss=1, Cfa=10, Pspoof=0.05)"
+  }
+}
