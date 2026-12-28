@@ -313,8 +313,16 @@ def speed(run: Path) -> float | None:
 
 
 def stop_pod(local: Path, minutes: float) -> None:
+    if not os.environ.get("RUNPOD_POD_ID"):
+        # A shell opened over SSH does not have the pod's variables; the container's first process does.
+        try:
+            first = Path("/proc/1/environ").read_bytes().decode(errors="replace").split("\0")
+        except OSError:
+            first = []
+        os.environ.update(x.split("=", 1) for x in first if x.startswith("RUNPOD_"))
     pod = os.environ.get("RUNPOD_POD_ID")
     if not pod:
+        say("RUNPOD_POD_ID is unknown: nothing stops this machine. On RunPod, stop the pod on its page")
         return
     say(f"the pod stops in {minutes:g} minutes to save money. To keep it on: touch {local / 'KEEP'}")
     time.sleep(60 * minutes)

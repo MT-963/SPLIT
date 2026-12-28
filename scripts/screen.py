@@ -69,7 +69,8 @@ def main() -> int:
     keep, code = a.local / "KEEP", 0
     keep.touch()                                              # scripts/pod.py must not stop the pod under these runs
     try:
-        while subprocess.run(["pgrep", "-f", "scripts/pod[.]py"], stdout=subprocess.DEVNULL).returncode == 0:
+        # only the Python process: the tmux server keeps "scripts/pod.py" in its own command line
+        while subprocess.run(["pgrep", "-f", r"^\S*python\S* -u scripts/pod[.]py"], stdout=subprocess.DEVNULL).returncode == 0:
             time.sleep(20)
         for name in VARIANTS:
             run_variant(name, a.updates, a.local, a.store)

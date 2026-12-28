@@ -59,3 +59,10 @@ def test_speed_skips_checkpoint_evaluation(pod, tmp_path):
     (tmp_path / "metrics.jsonl").write_text("\n".join(
         [row("train", 480, 960), row("train", 500, 1000), row("select", 500), row("train", 520, 1900)]) + "\n")
     assert pod.speed(tmp_path) == 2
+
+
+def test_an_unknown_pod_id_is_reported(pod, tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("RUNPOD_POD_ID", raising=False)
+    monkeypatch.setattr(pod.time, "sleep", lambda s: pytest.fail("must not wait"))
+    pod.stop_pod(tmp_path, 5)
+    assert "stop the pod on its page" in capsys.readouterr().out
