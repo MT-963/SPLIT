@@ -66,3 +66,17 @@ def test_an_unknown_pod_id_is_reported(pod, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(pod.time, "sleep", lambda s: pytest.fail("must not wait"))
     pod.stop_pod(tmp_path, 5)
     assert "stop the pod on its page" in capsys.readouterr().out
+
+
+def test_runs_of_another_name_are_kept_apart(pod, tmp_path):
+    from argparse import Namespace
+    for folder in ("f3-pilot-E-LOFO-F3-s0-x", "f3-tap3-E-LOFO-F3-s0-y"):
+        (tmp_path / "work" / "runs" / folder).mkdir(parents=True)
+        (tmp_path / "work" / "runs" / folder / "run.json").write_text('{"preset": "E", "seed": 0}')
+        (tmp_path / "work" / "runs" / folder / "last.pt").touch()
+    for name, folder in (("f3-pilot", "f3-pilot-E-LOFO-F3-s0-x"), ("f3-tap3", "f3-tap3-E-LOFO-F3-s0-y")):
+        p = pod.Pipeline(Namespace(store=tmp_path / "store", local=tmp_path / "work", name=name, set=["objective.gamma=0.1"],
+                                   splits_report=ROOT / "data_splits/report.json"))
+        assert p.find_run("E", 0).name == folder and p.find_run("B", 0) is None
+        assert p.configs[-1] == f"run.name={name}" and "objective.gamma=0.1" in p.configs
+    assert p.summary.name == "summary-f3-tap3.csv"

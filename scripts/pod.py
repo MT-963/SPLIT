@@ -115,12 +115,13 @@ class Pipeline:
     def __init__(self, a):
         self.a, self.store, self.local = a, a.store.resolve(), a.local.resolve()
         self.runs, self.corpus = self.local / "runs", self.local / "asvspoof5"
+        self.summary = self.store / "results" / ("summary.csv" if a.name == "f3-pilot" else f"summary-{a.name}.csv")
         self.report = json.loads(a.splits_report.read_text(encoding="utf-8"))
         for d in (self.store / "pairs", self.store / "runs", self.store / "results", self.runs, self.local / "pairs"):
             d.mkdir(parents=True, exist_ok=True)
         self.config = self.local / "local.yaml"
         self.configs = ["-c", str(ROOT / "configs/pilot_f3.yaml"), "-c", str(self.config)]
-        for item in a.set:
+        for item in [*a.set, f"run.name={a.name}"]:
             self.configs += ["--set", item]
 
     def python(self, *args, env=None, **kw):
@@ -207,7 +208,7 @@ class Pipeline:
     # ---- 4
     def find_run(self, preset: str, seed: int) -> Path | None:
         found = []
-        for f in self.runs.glob("[!.]*/run.json"):
+        for f in self.runs.glob(f"{self.a.name}-{preset}-*/run.json"):
             run = json.loads(f.read_text(encoding="utf-8"))
             if (run["preset"], run["seed"]) == (preset, seed) and (f.parent / "last.pt").exists():
                 found.append(f.parent)
@@ -274,7 +275,7 @@ class Pipeline:
                 for condition, r in report["conditions"].items():
                     rows.append({"preset": preset, "seed": seed, "condition": condition, "eer_percent": 100 * r["eer"],
                                  "frr_change_pp": r.get("frr_change_pp")})
-        with open(self.store / "results" / "summary.csv", "w", encoding="utf-8", newline="") as fh:
+        with open(self.summary, "w", encoding="utf-8", newline="") as fh:
             writer = csv.DictWriter(fh, list(rows[0]))
             writer.writeheader()
             writer.writerows(rows)
@@ -345,6 +346,7 @@ def main() -> int:
     ap.add_argument("--prepare-only", action="store_true", help="stop after the pairs: for a cheaper pod")
     ap.add_argument("--presets", default="B,E", type=lambda s: s.split(","))
     ap.add_argument("--seeds", default="0", type=lambda s: [int(x) for x in s.split(",")])
+    ap.add_argument("--name", default="f3-pilot", help="use another name for runs with other settings (--set)")
     ap.add_argument("--price", type=float, default=0.60, help="$ per hour, for the printed estimate only")
     ap.add_argument("--keep-on", action="store_true", help="do not stop the pod at the end")
     ap.add_argument("--set", action="append", default=[], metavar="a.b=value", help="configuration override for every run")
