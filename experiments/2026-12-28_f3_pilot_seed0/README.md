@@ -148,3 +148,19 @@ later checkpoints. Then B, the repaired E and inv-only are run with it. The plan
 - B loses only about 0.9 points of EER from reference to F3, so this fold leaves little room for a gain.
 - The family can be read from B's z_a only slightly above chance (linear probe 0.310 and 0.260, chance 0.20).
 - FRR of B on F5 is about 46 % in both seeds at the threshold from dev_cal, although F5 is seen in training.
+
+## B with the new training policy p2 (EMA 0.999, cosine, 300 warm-up), seed 0, best.pt from update 2500, dev_probe, in %
+| condition | EER p2 | EER old s0 | EER old s1 | FRR p2 | FRR old s0 | FRR old s1 | SAR p2 | SAR old s0 | SAR old s1 |
+|---|---|---|---|---|---|---|---|---|---|
+| reference | 3.21 | 2.64 | 2.40 | 1.96 | 1.58 | 1.60 | 4.63 | 3.71 | 3.55 |
+| F1 | 3.43 | 3.09 | 2.72 | 2.80 | 2.60 | 2.35 | 4.14 | 3.53 | 3.15 |
+| F2 | 3.30 | 2.87 | 2.63 | 3.16 | 1.76 | 3.70 | 3.44 | 4.33 | 1.97 |
+| F3 (held out) | 4.04 | 3.59 | 3.31 | 5.01 | 5.51 | 4.81 | 3.33 | 2.37 | 2.24 |
+| F4 | 3.95 | 3.62 | 3.22 | 3.05 | 3.26 | 2.55 | 4.65 | 4.01 | 3.96 |
+| F5 | 10.26 | 8.62 | 9.02 | 35.48 | 45.83 | 46.38 | 2.34 | 0.70 | 0.47 |
+
+- dev_select every 500 updates: 4.59, 3.66, 4.17, 3.89, **3.45**, 4.39, 3.99, 3.97, 3.84, 3.75, 4.00, 4.15.
+- Range over updates 3500 to 6000: p2 3.75 to 4.15; old policy 2.91 to 23.15 (seed 0) and 2.56 to 7.04 (seed 1).
+- By the criterion fixed beforehand (spread over the later checkpoints) the policy is kept. It has a cost: EER is higher than both old
+  B seeds in every condition. One seed; EMA, cosine and warm-up changed together, so the cause of the cost is unknown.
+- p2 runs of E and C are compared with p2 B only, not with the old B.
