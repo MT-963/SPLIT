@@ -190,3 +190,27 @@ Models: B seed 0, B seed 1, B p2, repaired E (tap3nv). One run per column.
 
 Literature review and proposals for a changed SPLIT (Arabic): https://claude.ai/artifact/W7Wp26ZsWg3iTzgAhc98QX
 Its ideas came after these dev_probe results, so they need the sealed eval set for confirmation. The plan for the noise fold is unchanged.
+
+## Repaired E (tap3nv) with policy p2, seed 0, best.pt from update 1000, dev_probe, in %, against p2 B
+| condition | EER E | EER B | FRR E | FRR B | SAR E | SAR B |
+|---|---|---|---|---|---|---|
+| reference | 5.52 | 3.21 | 1.95 | 1.96 | 8.57 | 4.63 |
+| F1 | 5.10 | 3.43 | 2.41 | 2.80 | 7.73 | 4.14 |
+| F2 | 4.71 | 3.30 | 2.75 | 3.16 | 6.46 | 3.44 |
+| F3 (held out) | 5.37 | 4.04 | 4.37 | 5.01 | 6.11 | 3.33 |
+| F4 | 6.80 | 3.95 | 2.73 | 3.05 | 10.37 | 4.65 |
+| F5 (seen) | 10.38 | 10.26 | 6.58 | 35.48 | 14.49 | 2.34 |
+
+- dev_select every 500 updates: 6.80, **5.67**, 6.37, 6.58, 6.56, 7.25, 8.23, 7.08, 6.50, 6.01, 6.27, 6.60.
+- E separates worse in five conditions (1.3 to 2.9 points of EER) and equally on F5.
+- At the fixed tau E costs less on F5 (normalised DCF 0.27 against 0.70), more on reference (0.12 against 0.08) and about the same on F3
+  (0.14 against 0.13). With oracle thresholds on F5 both cost the same (0.27 and 0.26): E moves less, it does not separate better.
+- One seed. F5 was seen in training. A tau calibrated on processed audio could give B the same.
+
+## Secondary outcome for the noise fold, written on 2026-12-29 at about 14:45 UTC, before any run of that fold
+Prompted by the result above, so exploratory. The primary rule (EER on F5, 0.4 points) stays as it is and alone decides about more seeds.
+- Measure: normalised DCF at a fixed tau on F5 and F3 of dev_probe, with FRR, SAR and the DCF on reference beside it.
+- Two thresholds for every model: T0, from reference dev_cal (as now); T1, from dev_cal reference, F1 and F2 pooled with equal weight.
+  F4 has no dev_cal pairs; F5 and F3 are never used for a threshold.
+- SPLIT is said to give a more stable decision only if its DCF on F5 is at least 0.10 below that of B **with both at T1**. An advantage at
+  T0 that disappears at T1 is reported as a calibration effect that needs no new loss.
