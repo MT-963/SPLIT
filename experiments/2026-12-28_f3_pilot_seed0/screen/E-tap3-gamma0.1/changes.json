@@ -1,0 +1,1 @@
+["objective.preset=E", "objective.gamma=0.1", "model.heads.proc_stop_gradient=true", "model.heads.proc_layer=3", "model.heads.proc_depth=2"]
