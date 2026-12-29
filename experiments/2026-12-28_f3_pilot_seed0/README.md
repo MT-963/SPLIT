@@ -80,6 +80,8 @@ Short runs with the data order and seed of the full runs, stopped after 500 upda
 | E-cov0.2 | all + cov | lambda_cov 0.2 | 0 | 12.25 | 11.58 |
 | E-sg-novar | all | lambda_var 0.001, stop-gradient into the shared layers | 0 | 5.85 | |
 | E-sg-gamma0.1 | all | gamma 0.1, stop-gradient into the shared layers | 0 | 5.59 | |
+| E-tap3-gamma0.1 | all | gamma 0.1, branch reads SSL layer 3, stop-gradient | 0 | 9.23 | |
+| E-tap3-novar | inv, proc, orth | lambda_var 0.001, branch reads SSL layer 3, stop-gradient | 0 | **4.04** | |
 
 Seeds of the same setting differ by 0.4 to 1.0 points here, so gaps of a point or two are not evidence.
 
@@ -92,5 +94,19 @@ Reading (hypotheses with one or two seeds, not findings):
    1.386), so these two runs are in effect inv + var and are no evidence for the separation idea.
 4. The covariance term helps against the original E but does not close the gap while the branch keeps training the shared layers.
 
-Next: the branch reads a lower SSL layer with the gradient stopped (`proc_layer`), so that it can learn the processing without steering
-the shared network (E-tap3-gamma0.1, E-tap3-novar), then full runs of B seed 1 and of the chosen E variant.
+5. When the branch reads SSL layer 3 with the gradient stopped, it does learn the processing (proc loss 0.24 to 0.29) without steering the
+   shared network. Without the variance term this variant is at B's level (4.04); with it (gamma 0.1) it is not (9.23).
+
+## Full runs chosen from the screening
+Chosen on dev_select on 2026-12-29 at 03:35 UTC, before any dev_probe result of a changed variant was known:
+
+| run | what it is | why |
+|---|---|---|
+| f3-tap3nv, E, seed 0 | inv + proc + orth, branch on SSL layer 3, stop-gradient, no variance term | best E variant on dev_select |
+| B, seed 1 | baseline again | how much does B move by chance |
+| f3-inv, C, seed 0 | inv only | the same as the first run without the processing branch: does the branch add anything |
+
+A full run with gamma 0.1 (`f3-tap3`) was started at 03:19 and stopped after some minutes, when E-tap3-novar came out better.
+
+Limit of the selection: dev_select holds unprocessed audio only, so it cannot show robustness to processing. It can reject variants that
+damage the detector; it cannot show that a variant is better than B.
