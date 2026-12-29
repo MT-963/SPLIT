@@ -3,9 +3,10 @@ import pytest
 import torch
 
 from splitlib.backends import AASISTBackend, AASISTConfig, BackendError, MeanStdBackend, MeanStdConfig
+from splitlib.config import ConfigError
 from splitlib.fixtures import tiny_ssl
 from splitlib.frontends import FrameFeatures, FrontendError, LogMelConfig, LogMelFrontend, SSLConfig, SSLFrontend
-from splitlib.model import SplitModel
+from splitlib.model import SplitModel, pooled_statistics
 from splitlib.objective import SplitObjective
 from splitlib.trainer import parameter_groups
 
@@ -186,6 +187,26 @@ def test_stopped_processing_gradient_leaves_the_shared_layers_alone(make_cfg):
     assert {k for k, g in grads.items() if g > 0} == {"head_p", "proc_classifier"}
     grads, _ = _component_grads(cfg, "orth")                     # still reaches them, through z_a only
     assert {k for k, g in grads.items() if g > 0} == shared | {"head_a", "head_p"}
+
+
+def test_processing_branch_on_a_lower_layer(make_cfg):
+    plain, cfg = make_cfg(preset="E", frontend=tiny_ssl()), make_cfg(preset="E", frontend=tiny_ssl())
+    cfg.model.heads.proc_layer, cfg.model.heads.proc_depth, cfg.model.heads.proc_stop_gradient = 1, 2, True
+    x, n = wave()
+    a, b = SplitModel(plain).eval(), SplitModel(cfg).eval()
+    out_a, out_b = a(x, n, processing=True), b(x, n, processing=True)
+    assert torch.equal(out_a.spoof_logit, out_b.spoof_logit) and torch.equal(out_a.z_a, out_b.z_a)
+    assert out_b.z_p.shape == out_a.z_p.shape and not torch.allclose(out_a.z_p, out_b.z_p)
+    feats = b.frontend(x, n, tap=1)
+    assert torch.allclose(pooled_statistics(feats)[:, :feats.x.shape[2]], feats.tap.mean(1), atol=1e-5)
+    grads, _ = _component_grads(cfg, "proc")
+    assert {k for k, g in grads.items() if g > 0} == {"head_p", "proc_classifier"}
+    cfg.model.heads.proc_stop_gradient = False
+    grads, _ = _component_grads(cfg, "proc")                     # trains the lower part of the frontend, not the backend
+    assert {k for k, g in grads.items() if g > 0} == {"frontend", "head_p", "proc_classifier"}
+    cfg.model.heads.proc_layer = 99
+    with pytest.raises(ConfigError, match="proc_layer"):
+        SplitModel(cfg)
 
 
 def test_parameter_groups_disjoint_and_exhaustive(make_cfg):

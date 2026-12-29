@@ -79,7 +79,10 @@ class HeadsConfig:
     dim_a: int = 128
     dim_p: int = 32
     depth: int = 1
-    proc_stop_gradient: bool = False      # True: the processing branch reads h but does not train frontend and backend
+    # The processing branch (presets D and E):
+    proc_stop_gradient: bool = False      # True: it does not train the frontend and backend it reads from
+    proc_layer: Optional[int] = None      # None: it reads h; k: mean and std over time of SSL hidden state k
+    proc_depth: Optional[int] = None      # layers of its projection head; None = depth
 
 
 @dataclass

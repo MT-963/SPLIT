@@ -24,6 +24,7 @@ class FrontendError(RuntimeError):
 class FrameFeatures:
     x: torch.Tensor          # [N, T, D]
     lengths: torch.Tensor    # [N], valid frames
+    tap: torch.Tensor | None = None     # [N, T, D] a second hidden state, if one was asked for
 
     def mask(self) -> torch.Tensor:
         """[N, T] bool, True = valid."""
@@ -246,7 +247,7 @@ class SSLFrontend(nn.Module):
     def frame_lengths(self, lengths: torch.Tensor) -> torch.Tensor:
         return self.encoder._get_feat_extract_output_lengths(lengths).long()
 
-    def forward(self, wave: torch.Tensor, lengths: torch.Tensor) -> FrameFeatures:
+    def forward(self, wave: torch.Tensor, lengths: torch.Tensor, tap: int | None = None) -> FrameFeatures:
         full = bool((lengths == wave.shape[1]).all())
         if not full and not self.supports_padding:
             raise FrontendError(f"{self.cfg.backbone}: zero padding would change valid frames in this "
@@ -270,7 +271,7 @@ class SSLFrontend(nn.Module):
         frames = self.frame_lengths(lengths)
         if int(frames.min()) < 1 or x.shape[1] != int(self.frame_lengths(torch.tensor([wave.shape[1]]))[0]):
             raise FrontendError(f"unexpected frame count {x.shape[1]} for {wave.shape[1]} samples")
-        return FrameFeatures(x, frames)
+        return FrameFeatures(x, frames, None if tap is None else states[tap])
 
 
 FRONTENDS = {"logmel": (LogMelConfig, LogMelFrontend), "ssl": (SSLConfig, SSLFrontend)}

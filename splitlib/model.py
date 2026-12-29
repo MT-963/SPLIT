@@ -7,9 +7,9 @@ import torch
 from torch import nn
 
 from .backends import BACKENDS
-from .config import Config, component_config
+from .config import Config, ConfigError, component_config
 from .folds import Fold
-from .frontends import FRONTENDS
+from .frontends import FRONTENDS, FrameFeatures
 from .heads import ProjectionHead
 from .objective import uses_processing_branch
 from .schedule import stable_hash
@@ -22,6 +22,16 @@ class ModelOutput:
     spoof_logit: torch.Tensor                # [N]; higher = more spoof-like
     z_p: torch.Tensor | None = None          # [N, d_p]
     proc_logits: torch.Tensor | None = None  # [N, K]
+
+
+def pooled_statistics(feats: FrameFeatures) -> torch.Tensor:
+    """[N, 2D]: mean and standard deviation over the valid frames of the tapped hidden state."""
+    x = feats.tap.float()                    # sums over ~200 frames lose too much in bfloat16
+    m = feats.mask().unsqueeze(-1).to(x.dtype)
+    n = m.sum(1)
+    mean = (x * m).sum(1) / n
+    var = ((x - mean.unsqueeze(1)).square() * m).sum(1) / n
+    return torch.cat([mean, torch.sqrt(var + 1e-6)], 1)
 
 
 class SplitModel(nn.Module):
@@ -43,16 +53,22 @@ class SplitModel(nn.Module):
         self.head_a = seeded("head_a", lambda: ProjectionHead(h, m.heads.dim_a, m.heads.depth))
         self.spoof_classifier = seeded("spoof_classifier", lambda: nn.Linear(m.heads.dim_a, 1))
         self.head_p = self.proc_classifier = None
-        self.proc_stop_gradient = m.heads.proc_stop_gradient
+        self.proc_stop_gradient, self.proc_layer = m.heads.proc_stop_gradient, m.heads.proc_layer
         if uses_processing_branch(cfg.objective.preset):
             n_classes = len(Fold(cfg.processing.held_out, tuple(cfg.processing.omit)).class_map)
-            self.head_p = seeded("head_p", lambda: ProjectionHead(h, m.heads.dim_p, m.heads.depth))
+            source = h
+            if self.proc_layer is not None:
+                if not self.frontend.is_ssl or not 0 <= self.proc_layer <= self.frontend.n_layers:
+                    raise ConfigError("model.heads.proc_layer must be a hidden state of an ssl frontend (0 = first)")
+                source = 2 * self.frontend.output_dim
+            self.head_p = seeded("head_p", lambda: ProjectionHead(source, m.heads.dim_p, m.heads.proc_depth or m.heads.depth))
             self.proc_classifier = seeded("proc_classifier", lambda: nn.Linear(m.heads.dim_p, n_classes))
 
     def forward(self, wave: torch.Tensor, lengths: torch.Tensor, processing: bool = False,
                 trace: dict | None = None) -> ModelOutput:
         """`processing=False` (inference) never executes the processing branch."""
-        feats = self.frontend(wave, lengths)
+        tapped = processing and self.proc_layer is not None
+        feats = self.frontend(wave, lengths, tap=self.proc_layer) if tapped else self.frontend(wave, lengths)
         if trace is not None:
             trace["waveform [N,L]"] = list(wave.shape)
             trace["frame features [N,T,D]"] = list(feats.x.shape)
@@ -62,7 +78,8 @@ class SplitModel(nn.Module):
         if processing:
             if self.head_p is None:
                 raise RuntimeError("this preset has no processing branch")
-            out.z_p = self.head_p(h.detach() if self.proc_stop_gradient else h)
+            source = pooled_statistics(feats) if tapped else h
+            out.z_p = self.head_p(source.detach() if self.proc_stop_gradient else source)
             out.proc_logits = self.proc_classifier(out.z_p)
         if trace is not None:
             for name in ("z_a", "spoof_logit", "z_p", "proc_logits"):
