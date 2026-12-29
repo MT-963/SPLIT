@@ -280,3 +280,26 @@ def test_selection_on_processed_seen_families(make_cfg, tmp_path):
         cfg.train.select_on = bad
         with pytest.raises(ConfigError, match="select_on"):
             validate_for_training(cfg)
+
+
+def test_processed_threshold_uses_seen_families_and_leaves_the_run_unchanged(trained, tmp_path, monkeypatch):
+    import shutil
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from processed_threshold import processed_threshold
+    t, cal, plan = trained
+    run = tmp_path / "run"
+    shutil.copytree(t.run_dir, run, ignore=shutil.ignore_patterns("eval"))
+    before = (run / "best.pt").read_bytes()
+    folder, report = evaluate(run, plan, device="cpu")
+    with pytest.raises(RunError, match="not seen"):
+        processed_threshold(run, (t.data.fold.held_out,), "cpu")
+    out = processed_threshold(run, ("F1", "F2"), "cpu")
+    assert (run / "best.pt").read_bytes() == before and out["T0"]["tau"] == cal["tau"]
+    with open(run / "dev_cal_processed.csv", encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    parents = {c: {r["parent_key"] for r in rows if r["condition"] == c} for c in ("reference", "F1", "F2")}
+    assert parents["reference"] == parents["F1"] == parents["F2"] and len(rows) == 3 * len(parents["F1"])
+    for c, m in out["evaluations"][folder.name].items():
+        assert m["T0"]["dcf_at_tau"] == report["conditions"][c]["dcf_at_tau"]
+    with pytest.raises(RunError, match="chosen once"):
+        processed_threshold(run, ("F1", "F2"), "cpu")
