@@ -1,0 +1,106 @@
+{
+  "synthetic": false,
+  "geometry_z_a": {
+    "bonafide": {
+      "S": 0.7009234255792256,
+      "n_reference": 9333,
+      "n_used_for_S": 2000,
+      "effective_rank": 3.4553411481693956,
+      "pc1_share": 0.6916906011417816,
+      "conditions": {
+        "F1": {
+          "A": 0.2684762900328048,
+          "n_pairs": 9333,
+          "R": 0.38303226891146164
+        },
+        "F2": {
+          "A": 0.45762851543571026,
+          "n_pairs": 9333,
+          "R": 0.6528937380820701
+        },
+        "F3": {
+          "A": 0.44809120493608257,
+          "n_pairs": 9333,
+          "R": 0.639286958580092
+        },
+        "F4": {
+          "A": 0.432168498518473,
+          "n_pairs": 9333,
+          "R": 0.6165702026028589
+        },
+        "F5": {
+          "A": 2.1194886718558545,
+          "n_pairs": 9333,
+          "R": 3.023851956587643
+        }
+      }
+    },
+    "spoof": {
+      "S": 13.733276685921199,
+      "n_reference": 30360,
+      "n_used_for_S": 2000,
+      "effective_rank": 1.122515791654382,
+      "pc1_share": 0.9801371329936399,
+      "conditions": {
+        "F1": {
+          "A": 1.9471678309020797,
+          "n_pairs": 30360,
+          "R": 0.14178465019191214
+        },
+        "F2": {
+          "A": 3.6203544375679027,
+          "n_pairs": 30360,
+          "R": 0.26361912894970974
+        },
+        "F3": {
+          "A": 2.918828656350766,
+          "n_pairs": 30360,
+          "R": 0.21253694388485098
+        },
+        "F4": {
+          "A": 3.7040026414258667,
+          "n_pairs": 30360,
+          "R": 0.2697100427040155
+        },
+        "F5": {
+          "A": 8.517092462781145,
+          "n_pairs": 30360,
+          "R": 0.6201791937617134
+        }
+      }
+    }
+  },
+  "probe_grouping": "speaker",
+  "probe_excluded_condition": "F3",
+  "processing_from_z_a": {
+    "linear": {
+      "balanced_accuracy": 0.35340777414937324,
+      "chance": 0.2,
+      "classes": [
+        "F1",
+        "F2",
+        "F4",
+        "F5",
+        "reference"
+      ],
+      "n_fit": 103535,
+      "n_test": 94930,
+      "fit_test_groups_disjoint": true
+    },
+    "mlp": {
+      "balanced_accuracy": 0.4018013272937955,
+      "chance": 0.2,
+      "classes": [
+        "F1",
+        "F2",
+        "F4",
+        "F5",
+        "reference"
+      ],
+      "n_fit": 103535,
+      "n_test": 94930,
+      "fit_test_groups_disjoint": true
+    }
+  },
+  "source_from_z_p": "not available: this preset has no processing branch"
+}
