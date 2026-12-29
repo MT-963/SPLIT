@@ -1,0 +1,100 @@
+{
+  "synthetic": false,
+  "track": "C1-C",
+  "preset": "B",
+  "active_weights": {
+    "cls": 1.0
+  },
+  "seed": 0,
+  "config_sha256": "efdfb9a41eb70a5af68ae0b10768e9e39898e6dafdfd4e9610661f652775b98d",
+  "splits_sha256": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+  "schedule_sha256": "d524e2f0a8c6f3a541c37e790ce79dc17c8a7ec6e04ad3239ba44ae249a0480b",
+  "class_map": {
+    "reference": 0,
+    "F1": 1,
+    "F2": 2,
+    "F4": 3,
+    "F5": 4
+  },
+  "fold": "LOFO-F3",
+  "code": {
+    "source_sha256": "d3270841efa6d2a9260e150d293d49e95537bb4d86c865a0a4e05592db403346",
+    "git_revision": "fc4fe287195f9c6d62bbfd847c2d9f15f43d9a1c",
+    "git_dirty": false
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "5.27.1",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "soundfile": "0.14.0",
+      "PyYAML": "6.0.5"
+    },
+    "cuda": "12.9",
+    "gpu": "NVIDIA RTX A5000"
+  },
+  "frontend": {
+    "frontend": "ssl",
+    "backbone": "w2v2_base_ls960_hf",
+    "pretrained": true,
+    "pretraining_data": "LibriSpeech 960 h (inferred, see evidence)",
+    "compliance": "compliant",
+    "input_normalize": true,
+    "layer": 12,
+    "mode": "full",
+    "weights": "facebook/wav2vec2-base",
+    "revision": "0b5b8e868dd84f03fd87d01f9c4ff0f080fecfe8",
+    "file": {
+      "key": "w2v2_base_ls960_hf/pytorch_model.bin",
+      "sha256": "3249fe98bfc62fcbc26067f724716a6ec49d12c4728a2af1df659013905dff21",
+      "bytes": 380267417,
+      "status": "matches_registry"
+    },
+    "unused_checkpoint_keys": 8
+  },
+  "operators": {
+    "metricganplus": {
+      "tools": [
+        "speechbrain 1.1.2 speechbrain/metricgan-plus-voicebank weights sha256=147bfb866bac8264603546e035bf283370e716ed2f4b7412d308d2bcee88304f"
+      ],
+      "parents": 222050,
+      "excluded_parents": 0
+    },
+    "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers"
+  },
+  "parameters": {
+    "frontend": {
+      "total": 94370944,
+      "trainable": 94370944
+    },
+    "backend": {
+      "total": 413722,
+      "trainable": 413722
+    },
+    "head_a": {
+      "total": 20928,
+      "trainable": 20928
+    },
+    "spoof_classifier": {
+      "total": 129,
+      "trainable": 129
+    },
+    "all": {
+      "total": 94805723,
+      "trainable": 94805723
+    }
+  },
+  "batch": {
+    "parents": 64,
+    "views": 128,
+    "group_size": 32,
+    "accumulate": 1,
+    "note": "main batch"
+  },
+  "train_parents": 182357,
+  "excluded_parents": 0,
+  "selection_rule": "lowest reference-view EER on dev_select; earlier update wins ties"
+}
