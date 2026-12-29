@@ -16,5 +16,7 @@ dev_select EER in %
   E-gamma0.1-seed1        8.76       -
   E-sg-gamma0.1           5.59       -
   E-sg-novar              5.85       -
+  E-tap3-gamma0.1         9.23       -
+  E-tap3-novar            4.04       -
   E-var0.01              12.73       -
   E-var0.1               11.33       -
