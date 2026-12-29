@@ -1,13 +1,15 @@
 dev_select EER in %
-  update                   500
-  B full run              3.83
-  E full run             19.73
-  B-seed1                 4.60
-  C                      13.22
-  C-only-inv              5.24
-  C-only-var              7.85
-  D                      13.98
-  E-all0.1               12.84
-  E-gamma0.1              7.80
-  E-var0.01              12.73
-  E-var0.1               11.33
+  update                   500    1000
+  B full run              3.83    4.80
+  E full run             19.73   21.48
+  B-seed1                 4.60       -
+  C                      13.22       -
+  C-only-inv              5.24       -
+  C-only-var              7.85       -
+  D                      13.98       -
+  E-all0.1               12.84       -
+  E-cov0.04              12.22   14.62
+  E-cov0.2               12.25   11.58
+  E-gamma0.1              7.80       -
+  E-var0.01              12.73       -
+  E-var0.1               11.33       -
