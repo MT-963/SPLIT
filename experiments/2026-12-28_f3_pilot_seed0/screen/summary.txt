@@ -1,7 +1,8 @@
-dev_select EER in %
+dev_select EER in %, mean over the run's train.select_on (compare only runs with the same setting)
   update                   500    1000
-  B full run              3.83    4.80
-  E full run             19.73   21.48
+  B full run              4.60    6.09
+  C full run              5.69    6.42
+  E full run              4.04    5.66
   B-seed1                 4.60       -
   C                      13.22       -
   C-only-inv              5.24       -
@@ -20,3 +21,8 @@ dev_select EER in %
   E-tap3-novar            4.04       -
   E-var0.01              12.73       -
   E-var0.1               11.33       -
+  n5-B                    5.75    3.70
+  n5-inv0.1               5.42    3.79
+  n5-inv0.3               5.80    4.14
+  n5-inv1                 6.09    8.07
+  n5-tap3nv               5.62    3.55

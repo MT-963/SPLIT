@@ -1,0 +1,1 @@
+["objective.preset=B", "processing.held_out=F5", "processing.omit=[F3]", "train.select_on=[reference,F1,F2]", "train.ema=0.999", "optim.schedule=cosine", "optim.warmup=300"]
