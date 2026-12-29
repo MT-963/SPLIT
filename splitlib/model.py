@@ -43,6 +43,7 @@ class SplitModel(nn.Module):
         self.head_a = seeded("head_a", lambda: ProjectionHead(h, m.heads.dim_a, m.heads.depth))
         self.spoof_classifier = seeded("spoof_classifier", lambda: nn.Linear(m.heads.dim_a, 1))
         self.head_p = self.proc_classifier = None
+        self.proc_stop_gradient = m.heads.proc_stop_gradient
         if uses_processing_branch(cfg.objective.preset):
             n_classes = len(Fold(cfg.processing.held_out, tuple(cfg.processing.omit)).class_map)
             self.head_p = seeded("head_p", lambda: ProjectionHead(h, m.heads.dim_p, m.heads.depth))
@@ -61,7 +62,7 @@ class SplitModel(nn.Module):
         if processing:
             if self.head_p is None:
                 raise RuntimeError("this preset has no processing branch")
-            out.z_p = self.head_p(h)
+            out.z_p = self.head_p(h.detach() if self.proc_stop_gradient else h)
             out.proc_logits = self.proc_classifier(out.z_p)
         if trace is not None:
             for name in ("z_a", "spoof_logit", "z_p", "proc_logits"):

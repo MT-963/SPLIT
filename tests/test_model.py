@@ -178,6 +178,16 @@ def test_gradient_routing(make_cfg, term, zero):
         assert all(p.grad is None for p in m.head_a.parameters())
 
 
+def test_stopped_processing_gradient_leaves_the_shared_layers_alone(make_cfg):
+    cfg = make_cfg(preset="E", frontend=tiny_ssl())
+    cfg.model.heads.proc_stop_gradient = True
+    shared = {"frontend", "backend"}
+    grads, _ = _component_grads(cfg, "proc")
+    assert {k for k, g in grads.items() if g > 0} == {"head_p", "proc_classifier"}
+    grads, _ = _component_grads(cfg, "orth")                     # still reaches them, through z_a only
+    assert {k for k, g in grads.items() if g > 0} == shared | {"head_a", "head_p"}
+
+
 def test_parameter_groups_disjoint_and_exhaustive(make_cfg):
     cfg = make_cfg(frontend=tiny_ssl(mode="full", layer="mixture"))
     m = SplitModel(cfg)

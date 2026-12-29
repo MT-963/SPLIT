@@ -79,6 +79,7 @@ class HeadsConfig:
     dim_a: int = 128
     dim_p: int = 32
     depth: int = 1
+    proc_stop_gradient: bool = False      # True: the processing branch reads h but does not train frontend and backend
 
 
 @dataclass
