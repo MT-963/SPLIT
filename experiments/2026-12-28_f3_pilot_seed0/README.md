@@ -214,3 +214,18 @@ Prompted by the result above, so exploratory. The primary rule (EER on F5, 0.4 p
   F4 has no dev_cal pairs; F5 and F3 are never used for a threshold.
 - SPLIT is said to give a more stable decision only if its DCF on F5 is at least 0.10 below that of B **with both at T1**. An advantage at
   T0 that disappears at T1 is reported as a calibration effect that needs no new loss.
+
+## Inv-only C with policy p2 (f3-p2-inv), seed 0, best.pt from update 500, dev_probe, in %
+| condition | EER C | EER E (tap3nv) | EER B | FRR C | SAR C |
+|---|---|---|---|---|---|
+| reference | 5.33 | 5.52 | 3.21 | 1.86 | 9.49 |
+| F1 | 5.58 | 5.10 | 3.43 | 2.64 | 8.55 |
+| F2 | 5.44 | 4.71 | 3.30 | 2.64 | 10.07 |
+| F3 (held out) | 6.07 | 5.37 | 4.04 | 4.77 | 6.85 |
+| F4 | 7.38 | 6.80 | 3.95 | 3.08 | 13.19 |
+| F5 (seen) | 13.69 | 10.38 | 10.26 | 12.74 | 14.38 |
+
+- dev_select every 500 updates: **5.69**, 6.42, 5.78, 6.36, 6.52, 8.20, 7.82, 8.73, 7.66, 7.35, 7.40, 8.93.
+- The gap to B is there without the processing branch, so the invariance term at weight 1 is the main suspect, not the branch.
+- E is better than C in five of six conditions, most on F5. Weak evidence for the branch: one seed, and best.pt is update 1000 for E, 500 for C.
+- The n5 screening started at 17:27:58 UTC, after the secondary outcome above was committed (6dcbe28, 14:40 UTC).
