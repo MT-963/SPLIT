@@ -249,3 +249,21 @@ term, or 8.07 is a single-checkpoint jump. On the F3 fold the same setting was b
 **Addition on 2026-12-29 at about 19:50 UTC, before any full run of this fold ended:** a fourth full run, n5-p2-tap3nv1 (lambda_inv 1), chosen on
 dev_select. It is **exploratory**: the decision rule applies to n5-p2-inv0.1 and n5-p2-tap3nv0.1 only. If only this run passes the
 0.4-point margin, that is a reason for new seeds of it and B, not a result.
+
+## Noise fold, full run of B (n5-p2-B), seed 0, best.pt from update 1000, dev_probe, in %
+| condition | EER | FRR at T0 | SAR at T0 |
+|---|---|---|---|
+| reference | 3.46 | 1.76 | 4.86 |
+| F1 | 3.35 | 2.53 | 4.08 |
+| F2 | 3.01 | 2.24 | 3.61 |
+| F3 (unseen, omitted) | 3.61 | 4.58 | 3.03 |
+| F4 | 4.13 | 3.00 | 4.97 |
+| F5 (held out) | **18.77** | 33.88 | 9.93 |
+
+- dev_select mean EER every 500 updates: 5.75, **3.70**, 4.05, 4.24, 5.79, 5.41, 5.10, 4.70, 4.56, 4.71, 4.81, 4.92.
+- F5 EER at 5 / 10 / 20 dB: pink 25.3 / 17.8 / 7.2, white 31.6 / 20.1 / 10.3.
+- DCF on F5 at T0 0.74, oracle 0.47 (0.26 for p2 B that saw noise in training). For **unseen** noise most of the loss is separation: the mean
+  spoof score falls from 5.36 to -2.00, bona fide only moves from -8.53 to -8.09. The earlier finding "mostly the threshold" holds for seen
+  noise only, and a processing-aware threshold can recover less here than it seemed to.
+- Rule: a SPLIT variant needs 18.37 % or less on F5. Written before any SPLIT result: at this error level 0.4 points may lie inside seed
+  noise (it was measured at 9 %), so passing it only triggers the seeds and is not a result.
