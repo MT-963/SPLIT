@@ -229,3 +229,15 @@ Prompted by the result above, so exploratory. The primary rule (EER on F5, 0.4 p
 - The gap to B is there without the processing branch, so the invariance term at weight 1 is the main suspect, not the branch.
 - E is better than C in five of six conditions, most on F5. Weak evidence for the branch: one seed, and best.pt is update 1000 for E, 500 for C.
 - The n5 screening started at 17:27:58 UTC, after the secondary outcome above was committed (6dcbe28, 14:40 UTC).
+
+## Noise fold, screening to update 1000, seed 0, dev_select EER in %, mean (reference / F1 / F2)
+| run | update 500 | update 1000 |
+|---|---|---|
+| n5-B | 5.75 (5.51 / 6.03 / 5.73) | 3.70 (3.70 / 3.70 / 3.70) |
+| n5-inv1 | 6.09 (6.04 / 6.55 / 5.68) | 8.07 (7.85 / 8.13 / 8.23) |
+| n5-inv0.3 | 5.80 (5.88 / 5.98 / 5.55) | 4.14 (4.30 / 4.03 / 4.10) |
+| n5-inv0.1 | 5.42 (5.57 / 5.83 / 4.85) | 3.79 (3.96 / 3.80 / 3.60) |
+
+- By the written rule lambda_inv = 0.1 for both full SPLIT runs (n5-p2-inv0.1, n5-p2-tap3nv0.1), chosen before the n5-tap3nv screen ended.
+- The error falls with the weight. 0.1 is the smallest value tried, so the trend may only be a return to B. It does not show a benefit.
+- Not changed after seeing this: no smaller weight is added. Whether the steadier decision under noise survives at 0.1 is open.
