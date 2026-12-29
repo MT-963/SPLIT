@@ -151,7 +151,10 @@ def test_covariance_term_sees_the_rank_one_solution_of_the_variance_hinge():
     from splitlib.objective import covariance_loss, variance_loss
     out, b = batch()
     masks = group_masks(b.label, b.view)
-    copies = 2 * torch.randn(b.label.numel(), 1).expand(-1, 16)          # 16 copies of one direction
+    line = torch.zeros(b.label.numel(), 1)
+    for m in masks:
+        line[m] = torch.linspace(-3, 3, int(m.sum()))[:, None]           # spread above gamma in every group
+    copies = line.expand(-1, 16)                                         # 16 copies of one direction
     assert variance_loss(copies, masks) == 0 and covariance_loss(copies, masks) > 1
     r, p = b.view == 0, b.view == 1
     other = group_losses(out.z_a[r], out.z_a[p], out.z_p[r], out.z_p[p], b.label[r], torch.ones(int(r.sum()), dtype=bool),
