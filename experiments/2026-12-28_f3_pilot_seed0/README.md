@@ -98,7 +98,7 @@ Reading (hypotheses with one or two seeds, not findings):
    shared network. Without the variance term this variant is at B's level (4.04); with it (gamma 0.1) it is not (9.23).
 
 ## Full runs chosen from the screening
-Chosen on dev_select on 2026-12-29 at 03:35 UTC, before any dev_probe result of a changed variant was known:
+Chosen on dev_select on 2026-12-29 at 03:21 UTC, before any dev_probe result of a changed variant was known:
 
 | run | what it is | why |
 |---|---|---|
@@ -106,7 +106,7 @@ Chosen on dev_select on 2026-12-29 at 03:35 UTC, before any dev_probe result of 
 | B, seed 1 | baseline again | how much does B move by chance |
 | f3-inv, C, seed 0 | inv only | the same as the first run without the processing branch: does the branch add anything |
 
-A full run with gamma 0.1 (`f3-tap3`) was started at 03:19 and stopped after some minutes, when E-tap3-novar came out better.
+A full run with gamma 0.1 (`f3-tap3`) was started at 03:19 and stopped at 03:21, before any checkpoint, when E-tap3-novar came out better.
 
 Limit of the selection: dev_select holds unprocessed audio only, so it cannot show robustness to processing. It can reject variants that
 damage the detector; it cannot show that a variant is better than B.
