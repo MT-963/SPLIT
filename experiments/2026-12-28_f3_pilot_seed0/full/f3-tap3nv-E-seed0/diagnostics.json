@@ -1,0 +1,129 @@
+{
+  "synthetic": false,
+  "geometry_z_a": {
+    "bonafide": {
+      "S": 0.31642642339897575,
+      "n_reference": 9333,
+      "n_used_for_S": 2000,
+      "effective_rank": 1.6090080445868158,
+      "pc1_share": 0.8979349782599622,
+      "conditions": {
+        "F1": {
+          "A": 0.10887818147286027,
+          "n_pairs": 9333,
+          "R": 0.3440868821993982
+        },
+        "F2": {
+          "A": 0.2132723698165956,
+          "n_pairs": 9333,
+          "R": 0.6740030352891381
+        },
+        "F3": {
+          "A": 0.22881380303896026,
+          "n_pairs": 9333,
+          "R": 0.7231185075541353
+        },
+        "F4": {
+          "A": 0.20119995026405096,
+          "n_pairs": 9333,
+          "R": 0.6358506603298485
+        },
+        "F5": {
+          "A": 0.8840647277847408,
+          "n_pairs": 9333,
+          "R": 2.793902981578884
+        }
+      }
+    },
+    "spoof": {
+      "S": 5.72129146533027,
+      "n_reference": 30360,
+      "n_used_for_S": 2000,
+      "effective_rank": 1.0849689636650388,
+      "pc1_share": 0.9870503185386978,
+      "conditions": {
+        "F1": {
+          "A": 0.8134007847804473,
+          "n_pairs": 30360,
+          "R": 0.14217083497833868
+        },
+        "F2": {
+          "A": 1.6956487446928612,
+          "n_pairs": 30360,
+          "R": 0.2963751724533016
+        },
+        "F3": {
+          "A": 1.2932888581740605,
+          "n_pairs": 30360,
+          "R": 0.22604841337154344
+        },
+        "F4": {
+          "A": 1.7300438069042368,
+          "n_pairs": 30360,
+          "R": 0.3023869378772101
+        },
+        "F5": {
+          "A": 3.3702175808441837,
+          "n_pairs": 30360,
+          "R": 0.5890658780918502
+        }
+      }
+    }
+  },
+  "probe_grouping": "speaker",
+  "probe_excluded_condition": "F3",
+  "processing_from_z_a": {
+    "linear": {
+      "balanced_accuracy": 0.2750447698304014,
+      "chance": 0.2,
+      "classes": [
+        "F1",
+        "F2",
+        "F4",
+        "F5",
+        "reference"
+      ],
+      "n_fit": 103535,
+      "n_test": 94930,
+      "fit_test_groups_disjoint": true
+    },
+    "mlp": {
+      "balanced_accuracy": 0.2996839776677551,
+      "chance": 0.2,
+      "classes": [
+        "F1",
+        "F2",
+        "F4",
+        "F5",
+        "reference"
+      ],
+      "n_fit": 103535,
+      "n_test": 94930,
+      "fit_test_groups_disjoint": true
+    }
+  },
+  "source_from_z_p": {
+    "linear": {
+      "balanced_accuracy": 0.7432602601368963,
+      "chance": 0.5,
+      "classes": [
+        0,
+        1
+      ],
+      "n_fit": 103535,
+      "n_test": 94930,
+      "fit_test_groups_disjoint": true
+    },
+    "mlp": {
+      "balanced_accuracy": 0.8466271375875434,
+      "chance": 0.5,
+      "classes": [
+        0,
+        1
+      ],
+      "n_fit": 103535,
+      "n_test": 94930,
+      "fit_test_groups_disjoint": true
+    }
+  }
+}

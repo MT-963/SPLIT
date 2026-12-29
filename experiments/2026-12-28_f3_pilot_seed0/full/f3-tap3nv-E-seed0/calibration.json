@@ -1,0 +1,19 @@
+{
+  "tau": -5.4375,
+  "dcf": 0.09653401127984171,
+  "frr": 0.020361990950226245,
+  "sar": 0.057846228474411836,
+  "n_bonafide": 9282,
+  "n_spoof": 32984,
+  "tie_rule": "largest threshold among minimisers of the DCF (fewest bona fide rejections)",
+  "score_direction": "higher = spoof; predict spoof when score >= threshold",
+  "dcf_settings": {
+    "cost_reject_bonafide": 1.0,
+    "cost_accept_spoof": 10.0,
+    "prior_spoof": 0.05,
+    "source": "asvspoof5 evaluation-package/calculate_metrics.py @ fe23d30 (Cmiss=1, Cfa=10, Pspoof=0.05)"
+  },
+  "partition": "dev_cal, reference views only",
+  "checkpoint_update": 500,
+  "synthetic": false
+}
