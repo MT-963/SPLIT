@@ -131,3 +131,20 @@ damage the detector; it cannot show that a variant is better than B.
 Average of the weights (`train.ema` 0.999), cosine learning rate with 300 warm-up updates (`optim.schedule`, `optim.warmup`). Reason:
 the jumps between checkpoints. The policy is fixed now, before any run with it, and is judged on B by the spread of dev_select over the
 later checkpoints. Then B, the repaired E and inv-only are run with it. The planned f3-inv run with the old policy is dropped.
+
+## B seed 1, old policy (finished 2026-12-29 09:05 UTC, best.pt from update 5000), dev_probe, in %
+| condition | EER s0 | EER s1 | FRR s0 | FRR s1 | SAR s0 | SAR s1 |
+|---|---|---|---|---|---|---|
+| reference | 2.64 | 2.40 | 1.58 | 1.60 | 3.71 | 3.55 |
+| F1 | 3.09 | 2.72 | 2.60 | 2.35 | 3.53 | 3.15 |
+| F2 | 2.87 | 2.63 | 1.76 | 3.70 | 4.33 | 1.97 |
+| F3 (held out) | 3.59 | 3.31 | 5.51 | 4.81 | 2.37 | 2.24 |
+| F4 | 3.62 | 3.22 | 3.26 | 2.55 | 4.01 | 3.96 |
+| F5 | 8.62 | 9.02 | 45.83 | 46.38 | 0.70 | 0.47 |
+
+- dev_select every 500 updates: 4.60, 6.09, 5.37, 5.79, 8.22, 5.00, 3.66, 3.44, 2.92, **2.56**, 7.04, 5.47.
+- With the best checkpoint, the EER of the two seeds differs by at most 0.40 points, although dev_select jumps during training.
+- The repaired E (one seed) is above both B seeds in EER in every condition; on F3 4.37 against 3.59 and 3.31.
+- B loses only about 0.9 points of EER from reference to F3, so this fold leaves little room for a gain.
+- The family can be read from B's z_a only slightly above chance (linear probe 0.310 and 0.260, chance 0.20).
+- FRR of B on F5 is about 46 % in both seeds at the threshold from dev_cal, although F5 is seen in training.
