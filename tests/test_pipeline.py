@@ -252,3 +252,31 @@ def test_learning_rate_schedule_and_weight_average():
         average.weight.fill_(0.0), model.weight.fill_(1.0)
     update_average(average, model, 0.9, update=1000)
     assert torch.allclose(average.weight, torch.full((2, 2), 0.1))
+
+
+def test_selection_on_processed_seen_families(make_cfg, tmp_path):
+    """Fold with noise held out: best.pt is chosen on the mean over seen families, then evaluated on every family."""
+    from splitlib.config import ConfigError, validate_for_training
+    cfg = make_cfg(max_updates=4, eval_every=2)
+    cfg.processing.held_out, cfg.processing.omit = "F5", ["F3"]
+    cfg.train.select_on, cfg.train.select_parents = ["reference", "F1", "F2"], 5
+    t = Trainer(cfg)
+    n = {c: sorted(v.label for v in t.selection if v.condition == c) for c in cfg.train.select_on}
+    assert n["F1"] == n["F2"] and 0 < sum(n["F1"]) <= 5 and len(n["reference"]) >= len(n["F1"])
+    assert {v.parent_key for v in t.selection if v.condition == "F1"} == {v.parent_key for v in t.selection if v.condition == "F2"}
+    assert len(t.selection) == sum(map(len, n.values()))
+    assert t.fit()
+    rows = [r for r in metrics(t.run_dir) if r["type"] == "select"]
+    for r in rows:
+        assert set(r["by_condition"]) == set(cfg.train.select_on) and r["by_condition"]["reference"] == r["dev_select_eer"]
+        assert r["dev_select_mean_eer"] == pytest.approx(sum(r["by_condition"].values()) / 3)
+    best = load_checkpoint(t.run_dir / "best.pt")
+    assert best["best"]["dev_select_mean_eer"] == min(r["dev_select_mean_eer"] for r in rows)
+    calibrate(t.run_dir)
+    make_plan(cfg, "dev_probe", ALL, tmp_path / "p.jsonl")
+    _, report = evaluate(t.run_dir, tmp_path / "p.jsonl", device="cpu")
+    assert report["held_out"] == "F5" and set(report["conditions"]) == set(ALL)
+    for bad in (["reference", "F5"], ["reference", "F3"], ["F1"], ["reference", "F1", "F1"]):
+        cfg.train.select_on = bad
+        with pytest.raises(ConfigError, match="select_on"):
+            validate_for_training(cfg)

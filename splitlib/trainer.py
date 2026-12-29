@@ -25,8 +25,8 @@ from .model import SplitModel
 from .objective import SplitObjective, uses_processed_views, uses_processing_branch
 from .processing import OperatorSet
 from .records import DEV, TRAIN, audit, fingerprint
-from .schedule import TrainingSchedule, stable_hash
-from .views import ViewBuilder, eval_loader, reference_views, train_loader
+from .schedule import TrainingSchedule, choose_view, stable_hash
+from .views import EvalView, ViewBuilder, eval_loader, reference_views, train_loader
 
 CHECKPOINT_VERSION = 1
 
@@ -163,6 +163,21 @@ class ExperimentData:
         self.builder = ViewBuilder(self.corpus, self.operators, cfg.data.duration_s, cfg.data.short_clip)
 
 
+def selection_views(data: ExperimentData, conditions: list[str], per_class: int) -> list[EvalView]:
+    """dev_select views for choosing the checkpoint. Families are seen ones, on a fixed subset of parents."""
+    refs = [r for r in data.corpus.split("dev_select") if r.view == REFERENCE]
+    subset = [r for c in (0, 1) for r in sorted((r for r in refs if r.label == c),
+                                                key=lambda r: stable_hash("select-parents", r.key))[:per_class]]
+    views = reference_views(refs)
+    for f in (c for c in conditions if c != REFERENCE):
+        if missing := data.operators.availability([r.key for r in subset], f)["missing"]:
+            raise RunError(f"train.select_on: no {f} pairs for dev_select ({', '.join(missing)}); leave {f} out")
+        for r in subset:
+            op, params, op_seed = choose_view(data.operators, r.key, f, "select", 0)
+            views.append(EvalView(r.key, r.parent_key, r.label, r.speaker, r.attack, r.provenance, f, f, op, params, op_seed))
+    return views
+
+
 @torch.no_grad()
 def score_views(model, builder, views, cfg: Config, device, embeddings: bool = False):
     """Scores (float64) in the order of `views`; optionally embeddings. The processing branch runs only
@@ -208,6 +223,7 @@ class Trainer:
         self.processed = uses_processed_views(cfg.objective.preset)
         self.branch = uses_processing_branch(cfg.objective.preset)
         self.data = ExperimentData(cfg)
+        self.selection = selection_views(self.data, cfg.train.select_on, cfg.train.select_parents)
         self.dcf = DCF(cfg.dcf.cost_reject_bonafide, cfg.dcf.cost_accept_spoof, cfg.dcf.prior_spoof)
         resume = load_checkpoint(run_dir / "last.pt") if run_dir else None
         self.model = SplitModel(cfg, architecture=resume["architecture"] if resume else None).to(self.device)
@@ -251,7 +267,7 @@ class Trainer:
                       "note": "main batch" if c.batch.parents == 64 else
                       "REDUCED GROUPS: group statistics are not equivalent to the P=64 main batch"},
             "train_parents": len(d.train_records), "excluded_parents": len(d.excluded),
-            "selection_rule": "lowest reference-view EER on dev_select; earlier update wins ties"})
+            "selection_rule": f"lowest mean EER over {'+'.join(c.train.select_on)} on dev_select; earlier update wins ties"})
         (path / "excluded_parents.txt").write_text("".join(k + "\n" for k in d.excluded), encoding="utf-8")
         return path
 
@@ -329,15 +345,18 @@ class Trainer:
                 "grad_norms": finite, "micro_batch_counts": counts, "family_views": families}
 
     def _select(self) -> dict:
-        views = reference_views(self.data.corpus.split("dev_select"))
+        views = self.selection
         chosen = self.model if self.average is None else self.average
         scores = score_views(chosen, self.data.builder, views, self.cfg, self.device)
-        value = eer(scores, [v.label for v in views])
-        improved = self.best is None or value < self.best["dev_select_eer"]
+        by_condition = {c: eer(scores[rows], [views[i].label for i in rows]) for c in self.cfg.train.select_on
+                        for rows in [[i for i, v in enumerate(views) if v.condition == c]]}
+        value = sum(by_condition.values()) / len(by_condition)
+        improved = self.best is None or value < self.best["dev_select_mean_eer"]
         if improved:
-            self.best = {"dev_select_eer": value, "update": self.update}
+            self.best = {"dev_select_mean_eer": value, "update": self.update}
             save_atomic(self._state(full=False), self.run_dir / "best.pt")
-        return {"dev_select_eer": value, "improved": improved}
+        return {"dev_select_eer": by_condition[REFERENCE], "dev_select_mean_eer": value, "by_condition": by_condition,
+                "improved": improved}
 
     def fit(self, stop_after: int | None = None) -> bool:
         """Train to max_updates, or pause at the first checkpoint at/after `stop_after`. True = finished."""
@@ -365,7 +384,7 @@ class Trainer:
                     sel = self._select()
                     self._log({"type": "select", "update": self.update, **sel})
                     print(f"[{self.cfg.objective.preset}] update {self.update} dev_select EER "
-                          f"{100 * sel['dev_select_eer']:.2f}%{' *' if sel['improved'] else ''}", flush=True)
+                          f"{100 * sel['dev_select_mean_eer']:.2f}%{' *' if sel['improved'] else ''}", flush=True)
                     save_atomic(self._state(full=True), self.run_dir / "last.pt")
                     if stop_after is not None and self.update >= stop_after and self.update < t.max_updates:
                         return False

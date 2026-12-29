@@ -27,9 +27,9 @@ VARIANTS = {
 
 
 def selection(folder: Path) -> dict[int, float]:
-    """update -> dev_select EER in %"""
+    """update -> dev_select EER in %, the mean over train.select_on"""
     rows = [json.loads(x) for x in (folder / "metrics.jsonl").read_text(encoding="utf-8").splitlines()]
-    return {r["update"]: 100 * r["dev_select_eer"] for r in rows if r["type"] == "select"}
+    return {r["update"]: 100 * r.get("dev_select_mean_eer", r["dev_select_eer"]) for r in rows if r["type"] == "select"}
 
 
 def run_variant(name: str, changes: list[str], updates: int, local: Path, store: Path) -> None:
@@ -60,7 +60,7 @@ def summary(store: Path) -> str:
              for r in [json.loads(f.read_text(encoding="utf-8"))]}
     screened = {f.parent.name: f.parent for f in sorted((store / "screen").glob("*/metrics.jsonl"))}
     updates = sorted({u for folder in screened.values() for u in selection(folder)})
-    lines = ["dev_select EER in %", f"  {'update':<20}" + "".join(f"{u:>8}" for u in updates)]
+    lines = ["dev_select EER in %, mean over the run's train.select_on (compare only runs with the same setting)", f"  {'update':<20}" + "".join(f"{u:>8}" for u in updates)]
     for name, folder in {**found, **screened}.items():
         values = selection(folder)
         lines.append(f"  {name:<20}" + "".join(f"{values[u]:8.2f}" if u in values else f"{'-':>8}" for u in updates))

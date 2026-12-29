@@ -124,6 +124,8 @@ class OptimConfig:
 class TrainConfig:
     max_updates: Optional[int] = None
     eval_every: Optional[int] = None
+    select_on: list[str] = field(default_factory=lambda: ["reference"])   # best.pt: lowest mean EER over these; seen families only
+    select_parents: int = 2000    # dev_select parents per class for each family in select_on; reference always uses all
     ema: Optional[float] = None   # decay of a running average of the weights; it is what is selected, calibrated, evaluated
     log_every: int = 10
     amp: Literal["off", "bf16", "fp16"] = "off"
@@ -327,6 +329,7 @@ def validate(cfg: Config) -> None:
 
 
 def validate_for_training(cfg: Config) -> None:
+    from .folds import Fold
     t = cfg.train
     if not t.max_updates or t.max_updates < 1:
         raise ConfigError("train.max_updates must be set explicitly")
@@ -336,6 +339,10 @@ def validate_for_training(cfg: Config) -> None:
         raise ConfigError("train.ema must lie between 0 and 1, or be null")
     if not 0 <= cfg.optim.warmup < t.max_updates:
         raise ConfigError("optim.warmup must be >= 0 and shorter than train.max_updates")
+    fold = Fold(cfg.processing.held_out, tuple(cfg.processing.omit))
+    bad = [c for c in t.select_on if c != "reference" and c not in fold.seen]
+    if bad or "reference" not in t.select_on or len(set(t.select_on)) != len(t.select_on) or t.select_parents < 1:
+        raise ConfigError(f"train.select_on={t.select_on} must hold 'reference' and distinct seen families of {fold.label}")
     if t.log_every < 1 or t.num_workers < 0 or t.eval_batch < 1:
         raise ConfigError("train.log_every and eval_batch must be >= 1, num_workers >= 0")
     validate_dcf(cfg.dcf)

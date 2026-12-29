@@ -164,3 +164,16 @@ later checkpoints. Then B, the repaired E and inv-only are run with it. The plan
 - By the criterion fixed beforehand (spread over the later checkpoints) the policy is kept. It has a cost: EER is higher than both old
   B seeds in every condition. One seed; EMA, cosine and warm-up changed together, so the cause of the cost is unknown.
 - p2 runs of E and C are compared with p2 B only, not with the old B.
+
+## Plan fixed on 2026-12-29 before any of its runs: noise (F5) held out
+Why this fold: B loses under 1 point of EER on the held-out DAC, so the F3 fold leaves little to gain, and F5 is B's weak point. The
+choice was made after seeing dev_probe results of the F3 fold, so this is exploratory. F3 is omitted from training (there are no DAC pairs
+for the training files) and is a second unseen family in the evaluation.
+
+- Common to all runs: `processing.held_out=F5 processing.omit=[F3]`, policy p2 (EMA 0.999, cosine, 300 warm-up), and a new selection rule,
+  the lowest mean EER on dev_select over reference, F1 and F2 (`train.select_on`; 2000 parents per class for F1 and F2). F4 is seen but has
+  no dev_select pairs. F5 and F3 are never used to choose anything.
+- Step 1, screening to update 1000, seed 0: B; inv-only with lambda_inv 1, 0.3, 0.1; repaired E (tap3nv) with lambda_inv 1.
+- Step 2, full runs, seed 0: B; then inv-only and repaired E, both with the lambda_inv of the best inv-only screening run.
+- Decision on F5 of dev_probe: if a SPLIT variant has an EER at least 0.4 points below B (the largest gap between two B seeds so far), it
+  and B get two more seeds. Otherwise SPLIT is not changed any further. FRR is reported together with SAR, never alone.
