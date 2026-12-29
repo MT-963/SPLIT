@@ -1,8 +1,10 @@
 """The single training loop for every preset, plus run directories, checkpoints and resume."""
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
+import math
 import os
 import platform
 import random
@@ -116,6 +118,22 @@ def parameter_groups(model: SplitModel, optim) -> list[dict]:
     return [g for g in groups if g["params"]]
 
 
+def lr_factor(update: int, optim, max_updates: int) -> float:
+    """Multiplier of both learning rates for the update with this 0-based index."""
+    warm = min(1.0, (update + 1) / optim.warmup) if optim.warmup else 1.0
+    return warm * (0.5 * (1 + math.cos(math.pi * update / max_updates)) if optim.schedule == "cosine" else 1.0)
+
+
+@torch.no_grad()
+def update_average(average: SplitModel, model: SplitModel, decay: float, update: int) -> None:
+    """Exponential moving average of the weights. The decay grows from 0.18, so the start is forgotten quickly."""
+    decay = min(decay, (1 + update) / (10 + update))
+    for a, p in zip(average.parameters(), model.parameters()):
+        a.lerp_(p, 1 - decay)
+    for a, b in zip(average.buffers(), model.buffers()):
+        a.copy_(b)
+
+
 # ------------------------------------------------------------------ data of one experiment
 class ExperimentData:
     """Audited corpus, dev partitions, seen-family operators and the training schedule."""
@@ -193,6 +211,7 @@ class Trainer:
         self.dcf = DCF(cfg.dcf.cost_reject_bonafide, cfg.dcf.cost_accept_spoof, cfg.dcf.prior_spoof)
         resume = load_checkpoint(run_dir / "last.pt") if run_dir else None
         self.model = SplitModel(cfg, architecture=resume["architecture"] if resume else None).to(self.device)
+        self.average = copy.deepcopy(self.model).eval().requires_grad_(False) if cfg.train.ema else None
         self.objective = SplitObjective(cfg.objective)
         self.optimizer = torch.optim.AdamW(parameter_groups(self.model, cfg.optim), weight_decay=cfg.optim.weight_decay)
         self.scaler = torch.amp.GradScaler(self.device.type, enabled=cfg.train.amp == "fp16")
@@ -239,10 +258,12 @@ class Trainer:
     # ---- checkpoints
     def _state(self, full: bool) -> dict:
         s = {"version": CHECKPOINT_VERSION, "config": to_dict(self.cfg), "identity": self.identity,
-             "architecture": self.model.frontend.architecture(), "model": self.model.state_dict(),
+             "architecture": self.model.frontend.architecture(),
+             "model": (self.model if full or self.average is None else self.average).state_dict(),
              "update": self.update, "best": self.best, "calibration": None}
         if full:
             s |= {"optimizer": self.optimizer.state_dict(), "scaler": self.scaler.state_dict(), "rng": rng_state(),
+                  "average": self.average.state_dict() if self.average is not None else None,
                   "skipped": self.skipped, "next_micro_batch": self.update * self.cfg.batch.accumulate}
         return s
 
@@ -251,6 +272,8 @@ class Trainer:
             if s["identity"][k] != v:
                 raise RunError(f"incompatible resume: {k} differs from the checkpoint")
         self.model.load_state_dict(s["model"])
+        if self.average is not None:
+            self.average.load_state_dict(s["average"])
         self.optimizer.load_state_dict(s["optimizer"])
         self.scaler.load_state_dict(s["scaler"])
         self.update, self.best, self.skipped = s["update"], s["best"], s["skipped"]
@@ -293,8 +316,13 @@ class Trainer:
         norm = float(torch.nn.utils.clip_grad_norm_(params, clip))
         if not np.isfinite(norm) and not self.scaler.is_enabled():
             raise RunError(f"non-finite gradient norm at update {self.update + 1}")
+        factor = lr_factor(self.update, self.cfg.optim, self.cfg.train.max_updates)
+        for g in self.optimizer.param_groups:
+            g["lr"] = factor * (self.cfg.optim.lr_ssl if g["name"] == "ssl" else self.cfg.optim.lr_other)
         self.scaler.step(self.optimizer)                 # with fp16, an overflow skips this step
         self.scaler.update()
+        if self.average is not None:
+            update_average(self.average, self.model, self.cfg.train.ema, self.update)
         self.skipped += not np.isfinite(norm)
         finite = {k: v if np.isfinite(v) else None for k, v in norms.items()}
         return {"loss": total, "raw": raw, "weighted": weighted, "grad_norm": norm if np.isfinite(norm) else None,
@@ -302,7 +330,8 @@ class Trainer:
 
     def _select(self) -> dict:
         views = reference_views(self.data.corpus.split("dev_select"))
-        scores = score_views(self.model, self.data.builder, views, self.cfg, self.device)
+        chosen = self.model if self.average is None else self.average
+        scores = score_views(chosen, self.data.builder, views, self.cfg, self.device)
         value = eer(scores, [v.label for v in views])
         improved = self.best is None or value < self.best["dev_select_eer"]
         if improved:

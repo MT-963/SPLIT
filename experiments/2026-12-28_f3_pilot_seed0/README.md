@@ -110,3 +110,24 @@ A full run with gamma 0.1 (`f3-tap3`) was started at 03:19 and stopped at 03:21,
 
 Limit of the selection: dev_select holds unprocessed audio only, so it cannot show robustness to processing. It can reject variants that
 damage the detector; it cannot show that a variant is better than B.
+
+### Result of f3-tap3nv, seed 0 (best.pt from update 500), dev_probe, in %
+| condition | EER B | EER new E | FRR B | FRR new E | SAR B | SAR new E |
+|---|---|---|---|---|---|---|
+| reference | 2.64 | 3.94 | 1.58 | 2.24 | 3.71 | 5.86 |
+| F1 | 3.09 | 4.17 | 2.60 | 3.14 | 3.53 | 5.29 |
+| F2 | 2.87 | 4.38 | 1.76 | 4.07 | 4.33 | 4.56 |
+| F3 (held out) | 3.59 | 4.37 | 5.51 | 5.98 | 2.37 | 3.46 |
+| F4 | 3.62 | 5.78 | 3.26 | 3.70 | 4.01 | 7.97 |
+| F5 | 8.62 | 12.38 | 45.83 | 14.15 | 0.70 | 10.66 |
+
+- The collapse of the original E is gone, but the new E is behind B in EER in every condition. One seed each.
+- dev_select of the new E over the 12 checkpoints: 4.04, then 5.56 to 8.88. The best checkpoint is the first one, for B it is the seventh.
+  The training itself is unstable for both (B jumps to 23.15 once), so the comparison depends on which checkpoint is picked.
+- The processing branch works (linear probe of the family from z_a 0.275, B 0.310, chance 0.20), but z_p still carries the source class
+  (0.743, chance 0.50).
+
+## Next: a more stable training policy, the same for every preset
+Average of the weights (`train.ema` 0.999), cosine learning rate with 300 warm-up updates (`optim.schedule`, `optim.warmup`). Reason:
+the jumps between checkpoints. The policy is fixed now, before any run with it, and is judged on B by the spread of dev_select over the
+later checkpoints. Then B, the repaired E and inv-only are run with it. The planned f3-inv run with the old policy is dropped.

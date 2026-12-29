@@ -73,11 +73,13 @@ def test_overfits_a_tiny_fixed_batch(make_cfg):
     assert finals[0]["cls"] < 0.05 and finals[0]["proc"] < 0.7 and finals[0]["var"] < 0.5
 
 
-@pytest.mark.parametrize("accumulate", [1, 2])
-def test_resume_equals_uninterrupted_training(make_cfg, accumulate):
+@pytest.mark.parametrize("accumulate,ema", [(1, None), (2, None), (1, 0.5)])
+def test_resume_equals_uninterrupted_training(make_cfg, accumulate, ema):
     def cfg():
         c = make_cfg(max_updates=4, eval_every=2, frontend=tiny_ssl())
         c.batch.accumulate = accumulate
+        if ema:
+            c.train.ema, c.optim.schedule, c.optim.warmup = ema, "cosine", 2
         return c
     whole = Trainer(cfg())
     whole.fit()
@@ -90,6 +92,12 @@ def test_resume_equals_uninterrupted_training(make_cfg, accumulate):
     assert again.update == 2 and again.fit()
     for (k, a), b in zip(whole.model.state_dict().items(), again.model.state_dict().values()):
         assert torch.equal(a, b), k
+    if ema:
+        for a, b, m in zip(whole.average.parameters(), again.average.parameters(), whole.model.parameters()):
+            assert torch.equal(a, b) and (torch.equal(a, m) == (not m.requires_grad))
+        best = load_checkpoint(whole.run_dir / "best.pt")
+        if best["update"] == 4:
+            assert all(torch.equal(a, best["model"][k]) for k, a in whole.average.state_dict().items())
     assert [r["loss"] for r in metrics(whole.run_dir) if r["type"] == "train"] == \
         [r["loss"] for r in metrics(part.run_dir) if r["type"] == "train"]
     assert whole.run_dir != part.run_dir
@@ -230,3 +238,17 @@ def test_bf16_autocast_step(make_cfg):
     assert t.fit()
     with pytest.raises(RunError, match="CUDA"):
         Trainer(make_cfg(amp="fp16"))
+
+
+def test_learning_rate_schedule_and_weight_average():
+    from splitlib.config import OptimConfig
+    from splitlib.trainer import lr_factor, update_average
+    assert [lr_factor(u, OptimConfig(), 100) for u in (0, 50, 99)] == [1.0, 1.0, 1.0]
+    cosine = OptimConfig(schedule="cosine", warmup=10)
+    assert lr_factor(0, cosine, 100) == pytest.approx(0.1) and lr_factor(50, cosine, 100) == pytest.approx(0.5)
+    assert lr_factor(99, cosine, 100) < 0.001
+    average, model = torch.nn.Linear(2, 2), torch.nn.Linear(2, 2)
+    with torch.no_grad():
+        average.weight.fill_(0.0), model.weight.fill_(1.0)
+    update_average(average, model, 0.9, update=1000)
+    assert torch.allclose(average.weight, torch.full((2, 2), 0.1))

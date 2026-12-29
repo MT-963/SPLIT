@@ -116,12 +116,15 @@ class OptimConfig:
     lr_other: float = 1e-4
     weight_decay: float = 1e-4
     grad_clip: Optional[float] = 5.0
+    schedule: Literal["constant", "cosine"] = "constant"    # cosine: down to 0 at train.max_updates
+    warmup: int = 0                                         # updates of linear warm-up
 
 
 @dataclass
 class TrainConfig:
     max_updates: Optional[int] = None
     eval_every: Optional[int] = None
+    ema: Optional[float] = None   # decay of a running average of the weights; it is what is selected, calibrated, evaluated
     log_every: int = 10
     amp: Literal["off", "bf16", "fp16"] = "off"
     num_workers: int = 0
@@ -329,6 +332,10 @@ def validate_for_training(cfg: Config) -> None:
         raise ConfigError("train.max_updates must be set explicitly")
     if not t.eval_every or t.eval_every < 1:
         raise ConfigError("train.eval_every must be set explicitly")
+    if t.ema is not None and not 0 < t.ema < 1:
+        raise ConfigError("train.ema must lie between 0 and 1, or be null")
+    if not 0 <= cfg.optim.warmup < t.max_updates:
+        raise ConfigError("optim.warmup must be >= 0 and shorter than train.max_updates")
     if t.log_every < 1 or t.num_workers < 0 or t.eval_batch < 1:
         raise ConfigError("train.log_every and eval_batch must be >= 1, num_workers >= 0")
     validate_dcf(cfg.dcf)

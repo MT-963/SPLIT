@@ -4,7 +4,7 @@ One folder per experiment: `README.md` (setup, results, decisions and reasons) a
 
 | Date | Experiment | Question | State |
 |---|---|---|---|
-| 2026-12-28 | [F3 pilot, seed 0](2026-12-28_f3_pilot_seed0/README.md) | Does SPLIT (E) beat plain augmentation (B) on an unseen neural codec? | running |
+| 2026-12-28 | [F3 pilot, seed 0](2026-12-28_f3_pilot_seed0/README.md) | Does SPLIT (E) beat plain augmentation (B) on an unseen neural codec? | E as designed fails; repaired E is close to B but behind it; stable training next |
 
 Layout of a folder:
 
