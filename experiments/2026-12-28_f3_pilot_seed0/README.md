@@ -177,3 +177,16 @@ for the training files) and is a second unseen family in the evaluation.
 - Step 2, full runs, seed 0: B; then inv-only and repaired E, both with the lambda_inv of the best inv-only screening run.
 - Decision on F5 of dev_probe: if a SPLIT variant has an EER at least 0.4 points below B (the largest gap between two B seeds so far), it
   and B get two more seeds. Otherwise SPLIT is not changed any further. FRR is reported together with SAR, never alone.
+
+## Score analysis on dev_probe (2026-12-29, exploratory; explains, does not choose settings)
+Models: B seed 0, B seed 1, B p2, repaired E (tap3nv). One run per column.
+
+- F5, FRR / SAR in %, tau from dev_cal: 45.8 / 0.7, 46.4 / 0.5, 35.5 / 2.3, 14.2 / 10.7. With an **oracle** threshold chosen on F5 itself:
+  5.7 / 12.7, 3.8 / 15.7, 4.7 / 17.2, 7.0 / 19.7. Most of the FRR on F5 comes from the threshold, not from lost separation. With the oracle
+  threshold the repaired E is the worst of the four (normalised DCF 0.33 against 0.23 to 0.26), so its low FRR on F5 is a matter of where tau lies.
+- F5 here is white and pink noise at 5, 10 and 20 dB only. It says nothing about real background noise or reverberation.
+- A12, A13 and A15 make 72 to 94 % of the missed spoofs on reference audio (at the EER threshold). They are not in the training set.
+- Averaging scores: B0 + tap3nv gives about the same EER as B0 + B1, so the repaired E shows no errors that complement B.
+
+Literature review and proposals for a changed SPLIT (Arabic): https://claude.ai/artifact/W7Wp26ZsWg3iTzgAhc98QX
+Its ideas came after these dev_probe results, so they need the sealed eval set for confirmation. The plan for the noise fold is unchanged.
