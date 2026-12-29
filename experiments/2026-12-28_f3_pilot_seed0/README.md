@@ -57,4 +57,40 @@ that forbids it; the design had that term only as an ablation (L_cov).
 - All choices use dev_select only. These changes were made after seeing E fail and have to be reported as such.
 
 ## Screening on dev_select
-Pending.
+Short runs with the data order and seed of the full runs, stopped after 500 updates (two after 1000). Each number is one checkpoint.
+`screen/<name>/config.json` has the exact settings. EER in %.
+
+| run | active extra terms | change | seed | 500 | 1000 |
+|---|---|---|---|---|---|
+| B (full run) | none | | 0 | 3.83 | 4.80 |
+| B | none | | 1 | 4.60 | |
+| C-only-inv | inv | lambda_var 0.001 | 0 | 5.24 | |
+| C-only-inv | inv | lambda_var 0.001 | 1 | 4.81 | |
+| C-only-var | var | lambda_inv 0.001 | 0 | 7.85 | |
+| C | inv, var | | 0 | 13.22 | |
+| D-novar | inv, proc | lambda_var 0.001 | 0 | 8.14 | |
+| D | inv, var, proc | | 0 | 13.98 | |
+| E (full run) | inv, var, proc, orth | | 0 | 19.73 | 21.48 |
+| E-var0.1 | all | lambda_var 0.1 | 0 | 11.33 | |
+| E-var0.01 | all | lambda_var 0.01 | 0 | 12.73 | |
+| E-all0.1 | all | all four weights 0.1 | 0 | 12.84 | |
+| E-gamma0.1 | all | gamma 0.1 | 0 | 7.80 | |
+| E-gamma0.1 | all | gamma 0.1 | 1 | 8.76 | |
+| E-cov0.04 | all + cov | lambda_cov 0.04 | 0 | 12.22 | 14.62 |
+| E-cov0.2 | all + cov | lambda_cov 0.2 | 0 | 12.25 | 11.58 |
+| E-sg-novar | all | lambda_var 0.001, stop-gradient into the shared layers | 0 | 5.85 | |
+| E-sg-gamma0.1 | all | gamma 0.1, stop-gradient into the shared layers | 0 | 5.59 | |
+
+Seeds of the same setting differ by 0.4 to 1.0 points here, so gaps of a point or two are not evidence.
+
+Reading (hypotheses with one or two seeds, not findings):
+1. The invariance term alone is not clearly worse than B (mean 5.0 against 4.2).
+2. The variance term with gamma 1 hurts, most of all together with inv (5.2 to 13.2). B's own z_a has a much smaller spread than 1.
+   With gamma 0.1 the hinge is met at little cost.
+3. The processing branch hurts through its gradients into the shared network (5.2 to 8.1 with proc, 12.7 with proc and orth).
+   With a stop-gradient the harm is gone, **but the branch then learns nothing**: its loss stays at chance (1.38 to 1.39; the prior alone gives
+   1.386), so these two runs are in effect inv + var and are no evidence for the separation idea.
+4. The covariance term helps against the original E but does not close the gap while the branch keeps training the shared layers.
+
+Next: the branch reads a lower SSL layer with the gradient stopped (`proc_layer`), so that it can learn the processing without steering
+the shared network (E-tap3-gamma0.1, E-tap3-novar), then full runs of B seed 1 and of the chosen E variant.
