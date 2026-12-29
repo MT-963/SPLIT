@@ -241,3 +241,11 @@ Prompted by the result above, so exploratory. The primary rule (EER on F5, 0.4 p
 - By the written rule lambda_inv = 0.1 for both full SPLIT runs (n5-p2-inv0.1, n5-p2-tap3nv0.1), chosen before the n5-tap3nv screen ended.
 - The error falls with the weight. 0.1 is the smallest value tried, so the trend may only be a return to B. It does not show a benefit.
 - Not changed after seeing this: no smaller weight is added. Whether the steadier decision under noise survives at 0.1 is open.
+
+Last screen, n5-tap3nv (lambda_inv 1): update 500 5.62 (5.14 / 5.58 / 6.15), update 1000 **3.55** (3.49 / 3.70 / 3.45), 0.15 below B, too
+small to count with one seed. With the same weight and no branch the value is 8.07, so the branch may protect against the strong invariance
+term, or 8.07 is a single-checkpoint jump. On the F3 fold the same setting was behind B.
+
+**Addition on 2026-12-29 at about 19:50 UTC, before any full run of this fold ended:** a fourth full run, n5-p2-tap3nv1 (lambda_inv 1), chosen on
+dev_select. It is **exploratory**: the decision rule applies to n5-p2-inv0.1 and n5-p2-tap3nv0.1 only. If only this run passes the
+0.4-point margin, that is a reason for new seeds of it and B, not a result.
