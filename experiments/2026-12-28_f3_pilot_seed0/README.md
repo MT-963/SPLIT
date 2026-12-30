@@ -410,3 +410,16 @@ EER in %, averaged weights at the last update; in brackets F5 of the selected be
 - **The verdict stays "not reproduced"**: it was fixed for best.pt, and this table was seen after the results.
 - Hypothesis for a new test: dev_select holds no noise and can pick an early checkpoint that is weak on F5. It needs new seeds, with "evaluate at
   update 6000" written down first. It would support the consistency term, not the processing branch.
+
+## Exact EER of the F3-fold runs (float64, recomputed on 2026-12-30 from saved z_a), dev_probe, in %
+| run | reference | F1 | F2 | F3 (held out) | F4 | F5 |
+|---|---|---|---|---|---|---|
+| pilot B seed 0 | 2.64 | 3.10 | 2.85 | 3.59 | 3.62 | 8.60 |
+| pilot B seed 1 | 2.39 | 2.71 | 2.63 | 3.30 | 3.24 | 9.01 |
+| pilot E seed 0 | 17.23 | 17.97 | 16.58 | 14.21 | 18.38 | 26.73 |
+| tap3nv E seed 0 | 3.89 | 4.22 | 4.34 | 4.37 | 5.76 | 12.36 |
+| p2 B seed 0 | 3.20 | 3.45 | 3.32 | 4.04 | 3.87 | 10.25 |
+| p2 inv C seed 0 | 5.28 | 5.54 | 5.41 | 6.07 | 7.31 | 13.68 |
+| p2 tap3nv E seed 0 | 5.46 | 5.30 | 4.65 | 5.51 | 6.65 | 10.38 |
+
+No conclusion changes. Full report with figures (Arabic): https://claude.ai/artifact/H74EmZNpz3pMC6ecb2tskf
