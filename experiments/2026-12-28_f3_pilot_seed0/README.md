@@ -360,3 +360,20 @@ tau sits one or two steps above them. For E one step moves FRR on F5 from 72 to 
 - B on F5 over three seeds: mean 19.68, range 18.78 to 20.85. **inv0.1 seed 2 must be below 19.41 to meet the criterion.**
 - Weakest B seed on reference and F1 to F4; it learned slowly (dev_select 6.41 at update 1000, best 4.07 at 4000).
 - T0 on F5 (stored, rounded scores, provisional): FRR 77.0, SAR 1.3, DCF 1.48. High rejection on noise is therefore not special to inv0.1.
+
+## Noise fold, inv0.1 seed 2 (n5-p2-inv0.1-s2) and the verdict of the seed check
+best.pt from update 2500, dev_probe EER in %, rescored: reference 5.38, F1 5.43, F2 4.58, F3 5.64, F4 4.65, **F5 23.50**.
+
+| F5 EER | B | inv0.1 | inv0.1 - B | speaker bootstrap (stored scores) |
+|---|---|---|---|---|
+| seed 0 (does not count) | 18.78 | 16.84 | -1.94 | |
+| seed 1 | 20.85 | 17.80 | -3.05 | -4.07 to -2.02 |
+| seed 2 | 19.41 | 23.50 | **+4.09** | +2.81 to +5.39 |
+| mean of seeds 1 and 2 | 20.13 | 20.65 | +0.52 | |
+| mean of all three | 19.68 | 19.38 | -0.30 | |
+
+- **Verdict by the rule written beforehand: not reproduced.** Both parts fail (below B in both seeds; at least 0.4 lower on average).
+- The sign changes between seeds although each speaker interval excludes zero: seed variation is larger than the effect, and a speaker bootstrap on
+  one pair of models cannot show that. inv0.1 varies more (16.84 to 23.50) than B (18.78 to 20.85). A single-seed comparison is not evidence here.
+- Seed 2 is worse than B on every condition except F4. dev_select was best at 2500 (4.72) and rose to 6.25 at 6000: this run became worse with training.
+- T1 (job 95) and update 6000 (job 97) still run. Both are reported, neither can change this verdict; update 6000 is post hoc.
