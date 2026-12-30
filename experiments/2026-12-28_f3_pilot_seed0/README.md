@@ -377,3 +377,21 @@ best.pt from update 2500, dev_probe EER in %, rescored: reference 5.38, F1 5.43,
   one pair of models cannot show that. inv0.1 varies more (16.84 to 23.50) than B (18.78 to 20.85). A single-seed comparison is not evidence here.
 - Seed 2 is worse than B on every condition except F4. dev_select was best at 2500 (4.72) and rose to 6.25 at 6000: this run became worse with training.
 - T1 (job 95) and update 6000 (job 97) still run. Both are reported, neither can change this verdict; update 6000 is post hoc.
+
+## Second threshold T1 (job 95), noise-fold runs, exact scores
+T1 = tau from dev_cal reference + F1 + F2; T0 = tau from dev_cal reference. F5 (held-out noise), FRR and SAR in %:
+
+| run | T0 FRR / SAR / DCF | T1 FRR / SAR / DCF |
+|---|---|---|
+| B seed 0 | 32.4 / 10.7 / 0.72 | 26.6 / 13.5 / 0.64 |
+| B seed 1 | 57.1 / 2.9 / 1.11 | 51.6 / 4.0 / 1.02 |
+| B seed 2 | 75.5 / 1.4 / 1.45 | 73.4 / 1.8 / 1.41 |
+| inv0.1 seed 0 | 40.1 / 4.6 / 0.81 | 36.9 / 5.4 / 0.76 |
+| inv0.1 seed 1 | 83.0 / 0.8 / 1.59 | 79.0 / 1.0 / 1.51 |
+| inv0.1 seed 2 | 51.3 / 12.2 / 1.10 | 51.4 / 12.2 / 1.10 |
+| tap3nv0.1 seed 0 | 65.4 / 2.4 / 1.27 | 65.4 / 2.4 / 1.27 |
+
+- **Secondary outcome not met:** DCF at T1, mean over three seeds, B 1.02 and inv0.1 1.12; inv0.1 is at least 0.10 lower only in seed 2.
+- Calibrating on processed audio of the seen families hardly moves tau, so it does not repair the rejection of unseen noise, for any model.
+- These exact values replace the provisional FRR/SAR/DCF from rounded scores given earlier on this page.
+- On 2026-12-30 (about 18:35 UTC) the T1 evaluation of the three F3-fold runs was moved behind job 97, for budget reasons, before any of their results existed.
