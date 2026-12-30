@@ -351,3 +351,12 @@ tau sits one or two steps above them. For E one step moves FRR on F5 from 72 to 
 - **At the fixed threshold T0 it is worse than B on F5** (stored, rounded scores, provisional): FRR 87.9 against 57.3, SAR 0.6 against 2.8, DCF 1.68
   against 1.12. Bona fide reference scores have an SD of only 0.03, tau sits just above them, and a small shift crosses it. T1 will test this.
 - R of bona fide on F5 is 18.3 and the effective rank of spoof z_a 1.03: better ranking, not invariance.
+
+## Noise fold, B seed 2 (n5-p2-B-s2), best.pt from update 4000, dev_probe EER in %, rescored
+| run | update | reference | F1 | F2 | F3 | F4 | F5 (held out) |
+|---|---|---|---|---|---|---|---|
+| B seed 2 | 4000 | 3.77 | 3.96 | 3.75 | 4.82 | 4.76 | **19.41** |
+
+- B on F5 over three seeds: mean 19.68, range 18.78 to 20.85. **inv0.1 seed 2 must be below 19.41 to meet the criterion.**
+- Weakest B seed on reference and F1 to F4; it learned slowly (dev_select 6.41 at update 1000, best 4.07 at 4000).
+- T0 on F5 (stored, rounded scores, provisional): FRR 77.0, SAR 1.3, DCF 1.48. High rejection on noise is therefore not special to inv0.1.
