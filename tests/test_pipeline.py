@@ -314,3 +314,20 @@ def test_processed_threshold_uses_seen_families_and_leaves_the_run_unchanged(tra
         assert m["T0"]["eer"] == report["conditions"][c]["eer"] and m["T0"]["dcf_at_tau"] == report["conditions"][c]["dcf_at_tau"]
     with pytest.raises(RunError, match="chosen once"):
         processed_threshold(run, ("F1", "F2"), "cpu")
+
+
+@pytest.mark.parametrize("ema", [None, 0.9])
+def test_score_last_uses_the_final_averaged_weights(make_cfg, tmp_path, monkeypatch, ema):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from score_last import score_last
+    cfg = make_cfg(max_updates=2, eval_every=1)
+    cfg.train.ema = ema
+    t = Trainer(cfg)
+    assert t.fit()
+    plan = tmp_path / "p.jsonl"
+    make_plan(t.cfg, "dev_probe", ["reference", "F1"], plan)
+    out = score_last(t.run_dir, plan, ["reference"], "cpu")
+    views = [v for v in reference_views(t.data.corpus.split("dev_probe"))]
+    s = score_views(t.model if ema is None else t.average, t.data.builder, views, t.cfg, t.device)
+    assert out["update"] == 2 and out["averaged_weights"] == (ema is not None)
+    assert out["eer"]["reference"] == eer(s, [v.label for v in views])

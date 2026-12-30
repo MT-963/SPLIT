@@ -318,3 +318,23 @@ tau sits one or two steps above them. For E one step moves FRR on F5 from 72 to 
 - Fix: `spoof_scores` computes the last layer in float64; `scripts/processed_threshold.py` recomputes T0 and T1 and rescores the evaluations.
   The seed runs keep the old code (379a6d4), so training and selection are the same for all seeds. The rescored values are the ones
   reported for every seed; this was fixed before any seed result.
+
+## Noise fold, B seed 1 (n5-p2-s1), best.pt from update 5500, dev_probe EER in %, rescored
+| run | update | reference | F1 | F2 | F3 | F4 | F5 (held out) |
+|---|---|---|---|---|---|---|---|
+| B seed 1 | 5500 | 1.98 | 2.26 | 2.63 | 2.58 | 2.70 | **20.85** |
+| B seed 0 | 1000 | 3.41 | 3.39 | 3.10 | 3.61 | 4.12 | 18.78 |
+| C inv0.1 seed 0 | 2000 | 2.87 | 3.04 | 2.37 | 4.17 | 3.61 | 16.84 |
+| E tap3nv0.1 seed 0 | 6000 | 3.05 | 3.14 | 2.74 | 2.83 | 4.09 | 20.98 |
+
+- **Two seeds of B differ by 2.1 points on F5**, more than the 1.94 points that made inv0.1 pass. The 0.4-point margin was far too small here.
+  tap3nv0.1 missed against B seed 0 but is level with B seed 1.
+- Runs with an early best.pt have the lower F5 error, late ones the higher (four runs, so only a pattern). Longer training improves the seen
+  conditions and may cost robustness to unseen noise. dev_select cannot see this.
+- R of bona fide on F5 is 10.93 here and 2.32 for seed 0: R varies too much between seeds to compare methods with one seed.
+
+**Written before any inv0.1 seed result:**
+- inv0.1 is called better than B on F5 only if it is below B in seed 1 and in seed 2, and by at least 0.4 points on their mean. Seed 0 does not
+  count for this. Even then the claim is "three seeds, one fold, synthetic noise". Otherwise the seed 0 gain is reported as not reproduced.
+- Post hoc and exploratory: `scripts/score_last.py` scores the averaged weights at update 6000 for every n5-p2 run (reference, F3, F5), to
+  compare at equal training length. It does not change the decision above.
