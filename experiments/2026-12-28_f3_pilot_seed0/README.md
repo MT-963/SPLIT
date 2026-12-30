@@ -423,3 +423,13 @@ EER in %, averaged weights at the last update; in brackets F5 of the selected be
 | p2 tap3nv E seed 0 | 5.46 | 5.30 | 4.65 | 5.51 | 6.65 | 10.38 |
 
 No conclusion changes. Full report with figures (Arabic): https://claude.ai/artifact/H74EmZNpz3pMC6ecb2tskf
+
+## T0 and T1 for f3-p2-B (job 98), exact scores, FRR / SAR in % and DCF
+| condition | T0 | T1 |
+|---|---|---|
+| reference | 2.18 / 4.09 / 0.082 | 1.15 / 6.41 / 0.086 |
+| F3 (held out) | 5.71 / 2.83 / 0.137 | 3.45 / 4.69 / 0.112 |
+| F5 (seen in training) | 38.84 / 1.95 / 0.758 | 27.93 / 3.58 / 0.567 |
+
+Job 98 was stopped on 2026-12-30 at 21:58:57 UTC at the user's request to stop the pod. **Not done:** T1 for f3-p2-tap3nv-E and f3-p2-inv-C.
+Everything from the container disk is on the volume; the rest is in `/workspace/split/archive_root_20261230` (SHA-256 verified).
