@@ -395,3 +395,18 @@ T1 = tau from dev_cal reference + F1 + F2; T0 = tau from dev_cal reference. F5 (
 - Calibrating on processed audio of the seen families hardly moves tau, so it does not repair the rejection of unseen noise, for any model.
 - These exact values replace the provisional FRR/SAR/DCF from rounded scores given earlier on this page.
 - On 2026-12-30 (about 18:35 UTC) the T1 evaluation of the three F3-fold runs was moved behind job 97, for budget reasons, before any of their results existed.
+
+## All noise-fold runs at update 6000 (job 97), post hoc and exploratory
+EER in %, averaged weights at the last update; in brackets F5 of the selected best.pt.
+
+| run | reference | F3 | F5 (held out) |
+|---|---|---|---|
+| B seed 0 / 1 / 2 | 4.67 / 1.92 / 3.93 | 5.39 / 2.53 / 4.52 | 19.61 (18.78) / 20.53 (20.85) / 19.15 (19.41) |
+| inv0.1 seed 0 / 1 / 2 | 4.08 / 2.06 / 5.76 | 5.08 / 2.54 / 5.93 | 15.95 (16.84) / 17.66 (17.80) / 18.39 (23.50) |
+| tap3nv0.1 seed 0 | 3.05 | 2.83 | 20.98 (20.98, same checkpoint: check passed) |
+
+- F5, inv0.1 - B: -3.66 (-4.48 to -2.86), -2.87 (-3.89 to -1.83), -0.76 (-1.29 to -0.21); mean -2.43 (17.33 against 19.76). Intervals cover test speakers only.
+- Against inv0.1: worse on average on reference (3.97 against 3.51) and F3 (4.52 against 4.15), mostly from seed 2; no advantage at a fixed threshold.
+- **The verdict stays "not reproduced"**: it was fixed for best.pt, and this table was seen after the results.
+- Hypothesis for a new test: dev_select holds no noise and can pick an early checkpoint that is weak on F5. It needs new seeds, with "evaluate at
+  update 6000" written down first. It would support the consistency term, not the processing branch.
