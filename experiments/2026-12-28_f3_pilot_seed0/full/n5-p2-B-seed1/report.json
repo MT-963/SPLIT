@@ -1,0 +1,111 @@
+{
+  "synthetic": false,
+  "preset": "B",
+  "seed": 1,
+  "fold": "LOFO-F5-REDUCED-without-F3",
+  "held_out": "F5",
+  "seen": [
+    "F1",
+    "F2",
+    "F4"
+  ],
+  "partition": "dev_probe",
+  "corpus": "asvspoof5",
+  "plan_sha256": "453717d739771ef1ba02bd7439f275735729b863d498b779dea524bf1d7aba93",
+  "splits_sha256": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+  "checkpoint_update": 5500,
+  "batch_parents": 64,
+  "max_updates": 6000,
+  "code": {
+    "source_sha256": "793167ebe16c6c10c44f99d060d2da290ad68822f7e6af3fb850cfdf6ccdccdf",
+    "git_revision": null,
+    "git_dirty": null
+  },
+  "threshold_source": "dev_cal, reference views only",
+  "dcf_settings": {
+    "cost_reject_bonafide": 1.0,
+    "cost_accept_spoof": 10.0,
+    "prior_spoof": 0.05,
+    "source": "asvspoof5 evaluation-package/calculate_metrics.py @ fe23d30 (Cmiss=1, Cfa=10, Pspoof=0.05)"
+  },
+  "tau": -12.0625,
+  "score_direction": "higher = spoof; predict spoof when score >= threshold",
+  "conditions": {
+    "reference": {
+      "n_bonafide": 9333,
+      "n_spoof": 30360,
+      "n_unlabeled": 0,
+      "bonafide_rejected": 74,
+      "spoof_accepted": 1204,
+      "frr": 0.00792885460195007,
+      "sar": 0.03965744400527009,
+      "eer": 0.019990511377664957,
+      "dcf_at_tau": 0.05472226774897522
+    },
+    "F1": {
+      "n_bonafide": 9333,
+      "n_spoof": 30360,
+      "n_unlabeled": 0,
+      "bonafide_rejected": 114,
+      "spoof_accepted": 1163,
+      "frr": 0.012214721954355513,
+      "sar": 0.03830698287220027,
+      "eer": 0.022284853270451356,
+      "dcf_at_tau": 0.06151495458547574,
+      "frr_change_pp": 0.4285867352405442,
+      "n_matched_bonafide_parents": 9333
+    },
+    "F2": {
+      "n_bonafide": 9333,
+      "n_spoof": 30360,
+      "n_unlabeled": 0,
+      "bonafide_rejected": 241,
+      "spoof_accepted": 804,
+      "frr": 0.025822350798242796,
+      "sar": 0.026482213438735178,
+      "eer": 0.02615228211848899,
+      "dcf_at_tau": 0.07554467995539649,
+      "frr_change_pp": 1.7893496196292726,
+      "n_matched_bonafide_parents": 9333
+    },
+    "F3": {
+      "n_bonafide": 9333,
+      "n_spoof": 30360,
+      "n_unlabeled": 0,
+      "bonafide_rejected": 283,
+      "spoof_accepted": 711,
+      "frr": 0.030322511518268508,
+      "sar": 0.02341897233201581,
+      "eer": 0.02583500829433914,
+      "dcf_at_tau": 0.08103174421672597,
+      "frr_change_pp": 2.2393656916318436,
+      "n_matched_bonafide_parents": 9333
+    },
+    "F4": {
+      "n_bonafide": 9333,
+      "n_spoof": 30360,
+      "n_unlabeled": 0,
+      "bonafide_rejected": 199,
+      "spoof_accepted": 1074,
+      "frr": 0.02132219007821708,
+      "sar": 0.03537549407114624,
+      "eer": 0.02699695690712839,
+      "dcf_at_tau": 0.07588765521975868,
+      "frr_change_pp": 1.339333547626701,
+      "n_matched_bonafide_parents": 9333
+    },
+    "F5": {
+      "n_bonafide": 9333,
+      "n_spoof": 30360,
+      "n_unlabeled": 0,
+      "bonafide_rejected": 5345,
+      "spoof_accepted": 862,
+      "frr": 0.5726990249651773,
+      "sar": 0.02839262187088274,
+      "eer": 0.20866423871434142,
+      "dcf_at_tau": 1.1165207693047197,
+      "frr_change_pp": 56.47701703632273,
+      "n_matched_bonafide_parents": 9333
+    }
+  }
+}
