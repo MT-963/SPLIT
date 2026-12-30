@@ -267,3 +267,26 @@ dev_select. It is **exploratory**: the decision rule applies to n5-p2-inv0.1 and
   noise only, and a processing-aware threshold can recover less here than it seemed to.
 - Rule: a SPLIT variant needs 18.37 % or less on F5. Written before any SPLIT result: at this error level 0.4 points may lie inside seed
   noise (it was measured at 9 %), so passing it only triggers the seeds and is not a result.
+
+## Noise fold, inv-only with lambda_inv 0.1 (n5-p2-inv0.1), seed 0, best.pt from update 2000, dev_probe, in %
+| condition | EER C | EER B |
+|---|---|---|
+| reference | 2.88 | 3.46 |
+| F1 | 3.03 | 3.35 |
+| F2 | 2.39 | 3.01 |
+| F3 (unseen, omitted) | 4.18 | 3.61 |
+| F4 | 3.62 | 4.13 |
+| F5 (held out) | **16.83** | 18.77 |
+
+- **The primary rule is met** (1.94 points below B, limit 0.4). First variant to be below B on a held-out family. It has no processing branch,
+  so it says nothing yet for the separation idea.
+- No gain at the fixed threshold T0: F5 FRR / SAR / DCF 37.48 / 5.29 / 0.765 for C, 33.88 / 9.93 / 0.743 for B. Oracle DCF 0.43 and 0.47. T1 is open.
+- F5 EER at 5 / 10 / 20 dB, C: pink 21.7 / 14.9 / 7.2, white 24.9 / 18.1 / 9.5. The gain is at 5 and 10 dB. C is worse on A12 and A13.
+- Speaker bootstrap (236 speakers, 400 draws), C minus B on F5: EER -2.72 to -1.14. It covers test speakers, not training variation.
+- Not evidence of invariance: R of bona fide on F5 is 6.82 for C and 2.32 for B.
+- dev_select mean EER: 5.42, 3.79, 3.19, **3.06**, 3.68, 4.49, 5.07, 4.58, 4.08, 4.00, 4.19, 4.05. Checkpoints differ (update 2000 and 1000).
+
+**Seeds, fixed on 2026-12-30 after this result and before any seed run:** B and inv0.1 with seeds 1 and 2, same settings and code, in the order
+B s1, C s1, B s2, C s2, right after n5-p2-tap3nv0.1. The exploratory n5-p2-tap3nv1 moves behind them. If tap3nv0.1 also meets the rule it gets
+seeds 1 and 2 too, before the exploratory run. All seeds are reported, with the per-seed difference to B, whatever they show. Two of the three
+pairs are new; seed 0 triggered the seeds and is therefore biased upwards, so seeds 1 and 2 are also reported on their own.
