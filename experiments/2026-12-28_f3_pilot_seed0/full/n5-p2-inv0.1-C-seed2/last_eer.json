@@ -1,0 +1,15 @@
+{
+  "update": 6000,
+  "averaged_weights": true,
+  "plan_sha256": "453717d739771ef1ba02bd7439f275735729b863d498b779dea524bf1d7aba93",
+  "code": {
+    "source_sha256": "ed37d0bcb5bd1d26cee7e32da1cdd8c3f0c9b78ba4d422ce0972783a47a94a61",
+    "git_revision": null,
+    "git_dirty": null
+  },
+  "eer": {
+    "reference": 0.057643274809221726,
+    "F3": 0.05934036922831942,
+    "F5": 0.1838620259870941
+  }
+}
