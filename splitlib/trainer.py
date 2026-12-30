@@ -178,6 +178,13 @@ def selection_views(data: ExperimentData, conditions: list[str], per_class: int)
     return views
 
 
+def spoof_scores(model: SplitModel, z_a: torch.Tensor) -> torch.Tensor:
+    """The last layer in float64. Under bf16 autocast its output has steps of 0.0625 between 8 and 16, so bona fide
+    scores pile up on a few values and a fixed threshold becomes meaningless."""
+    c = model.spoof_classifier
+    return torch.nn.functional.linear(z_a.double(), c.weight.double(), c.bias.double()).squeeze(-1)
+
+
 @torch.no_grad()
 def score_views(model, builder, views, cfg: Config, device, embeddings: bool = False):
     """Scores (float64) in the order of `views`; optionally embeddings. The processing branch runs only
@@ -190,7 +197,7 @@ def score_views(model, builder, views, cfg: Config, device, embeddings: bool = F
     for idx, wave, lengths in eval_loader(builder, views, cfg.train.eval_batch, cfg.train.num_workers):
         with autocast(cfg.train.amp, device):
             out = model(wave.to(device), lengths.to(device), processing=want_p)
-        scores[idx.numpy()] = out.spoof_logit.double().cpu().numpy()
+        scores[idx.numpy()] = spoof_scores(model, out.z_a).cpu().numpy()
         if embeddings:
             for name in ("h", "z_a", "z_p"):
                 v = getattr(out, name)

@@ -290,3 +290,31 @@ dev_select. It is **exploratory**: the decision rule applies to n5-p2-inv0.1 and
 B s1, C s1, B s2, C s2, right after n5-p2-tap3nv0.1. The exploratory n5-p2-tap3nv1 moves behind them. If tap3nv0.1 also meets the rule it gets
 seeds 1 and 2 too, before the exploratory run. All seeds are reported, with the per-seed difference to B, whatever they show. Two of the three
 pairs are new; seed 0 triggered the seeds and is therefore biased upwards, so seeds 1 and 2 are also reported on their own.
+
+## Noise fold, repaired E with lambda_inv 0.1 (n5-p2-tap3nv0.1), seed 0, best.pt from update 6000, dev_probe EER in %
+| condition | E | C inv0.1 | B |
+|---|---|---|---|
+| reference | 2.77 | 2.88 | 3.46 |
+| F1 | 2.89 | 3.03 | 3.35 |
+| F2 | 2.56 | 2.39 | 3.01 |
+| F3 (unseen, omitted) | 3.00 | 4.18 | 3.61 |
+| F4 | 4.03 | 3.62 | 4.13 |
+| F5 (held out) | **20.95** | 16.83 | 18.77 |
+
+- **The primary rule is missed** (2.18 points above B), so no extra seeds. E is below B in the other five conditions, F3 included.
+- Speaker bootstrap on F5, E minus B: +1.49 to +2.85 (test speakers only).
+- Branch: processing from z_a 0.215 / 0.217 (chance 0.20), but bona fide or spoof from z_p 0.771 / 0.881 (chance 0.50). The separation is one-sided.
+- Checkpoints are from updates 6000, 2000 and 1000 (E, C, B), so branch effect and training length cannot be told apart.
+- dev_select mean EER: 6.45, 4.19, 4.61, 3.37, 4.35, 4.57, 4.85, 3.93, 4.61, 4.13, 3.61, **3.29**.
+
+## Error found on 2026-12-30: scores were rounded by bf16
+The last layer ran under bf16 autocast, so scores between 8 and 16 had steps of 0.0625. Bona fide scores lie there, very close together, and
+tau sits one or two steps above them. For E one step moves FRR on F5 from 72 to 45 %.
+
+- **All FRR, SAR and DCF values at a fixed threshold above are affected**, those of the F3 fold too, and must not be quoted before rescoring.
+- EER barely moves: exact last layer on saved z_a gives F5 18.78 (B), 16.84 (C), 20.98 (E); the largest change is 0.28 (E, reference 3.05).
+  Both rule decisions stay.
+- Checkpoint selection used the same rounded scores; close calls (E: 3.29 against 3.37) may have gone the other way. Not changed.
+- Fix: `spoof_scores` computes the last layer in float64; `scripts/processed_threshold.py` recomputes T0 and T1 and rescores the evaluations.
+  The seed runs keep the old code (379a6d4), so training and selection are the same for all seeds. The rescored values are the ones
+  reported for every seed; this was fixed before any seed result.

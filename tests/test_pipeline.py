@@ -240,6 +240,16 @@ def test_bf16_autocast_step(make_cfg):
         Trainer(make_cfg(amp="fp16"))
 
 
+def test_scores_are_not_rounded_by_autocast(make_cfg):
+    from splitlib.trainer import spoof_scores
+    t = Trainer(make_cfg(max_updates=1, eval_every=1, amp="bf16", frontend=tiny_ssl()))
+    torch.nn.init.constant_(t.model.spoof_classifier.bias, -9.0)               # bf16 has steps of 0.0625 here
+    views = reference_views(t.data.corpus.split("dev_cal"))
+    s, emb = score_views(t.model, t.data.builder, views, t.cfg, t.device, embeddings=True)
+    assert np.array_equal(s, spoof_scores(t.model, torch.from_numpy(emb["z_a"]).to(t.device)).detach().cpu().numpy())
+    assert np.any(s * 16 != np.round(s * 16))
+
+
 def test_learning_rate_schedule_and_weight_average():
     from splitlib.config import OptimConfig
     from splitlib.trainer import lr_factor, update_average
@@ -290,16 +300,17 @@ def test_processed_threshold_uses_seen_families_and_leaves_the_run_unchanged(tra
     run = tmp_path / "run"
     shutil.copytree(t.run_dir, run, ignore=shutil.ignore_patterns("eval"))
     before = (run / "best.pt").read_bytes()
-    folder, report = evaluate(run, plan, device="cpu")
+    folder, report = evaluate(run, plan, embeddings=True, device="cpu")
     with pytest.raises(RunError, match="not seen"):
         processed_threshold(run, (t.data.fold.held_out,), "cpu")
     out = processed_threshold(run, ("F1", "F2"), "cpu")
-    assert (run / "best.pt").read_bytes() == before and out["T0"]["tau"] == cal["tau"]
+    assert (run / "best.pt").read_bytes() == before and out["T0"]["tau"] == pytest.approx(cal["tau"], abs=1e-9)
+    assert out["largest_score_change"][folder.name] < 1e-4
     with open(run / "dev_cal_processed.csv", encoding="utf-8", newline="") as fh:
         rows = list(csv.DictReader(fh))
     parents = {c: {r["parent_key"] for r in rows if r["condition"] == c} for c in ("reference", "F1", "F2")}
     assert parents["reference"] == parents["F1"] == parents["F2"] and len(rows) == 3 * len(parents["F1"])
     for c, m in out["evaluations"][folder.name].items():
-        assert m["T0"]["dcf_at_tau"] == report["conditions"][c]["dcf_at_tau"]
+        assert m["T0"]["eer"] == report["conditions"][c]["eer"] and m["T0"]["dcf_at_tau"] == report["conditions"][c]["dcf_at_tau"]
     with pytest.raises(RunError, match="chosen once"):
         processed_threshold(run, ("F1", "F2"), "cpu")
