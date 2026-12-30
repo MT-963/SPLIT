@@ -338,3 +338,16 @@ tau sits one or two steps above them. For E one step moves FRR on F5 from 72 to 
   count for this. Even then the claim is "three seeds, one fold, synthetic noise". Otherwise the seed 0 gain is reported as not reproduced.
 - Post hoc and exploratory: `scripts/score_last.py` scores the averaged weights at update 6000 for every n5-p2 run (reference, F3, F5), to
   compare at equal training length. It does not change the decision above.
+
+## Noise fold, inv0.1 seed 1 (n5-p2-inv0.1-s1), best.pt from update 5500, dev_probe EER in %, rescored
+| run | update | reference | F1 | F2 | F3 | F4 | F5 (held out) |
+|---|---|---|---|---|---|---|---|
+| inv0.1 seed 1 | 5500 | 2.20 | 2.34 | 2.44 | 2.55 | 2.85 | **17.80** |
+| B seed 1 | 5500 | 1.98 | 2.26 | 2.63 | 2.58 | 2.70 | 20.85 |
+
+- **3.05 points below B on F5: the first of the two required seeds is met.** Both checkpoints are from update 5500, so training length does not
+  explain it. Speaker bootstrap -4.07 to -2.02 (test speakers only). The other conditions differ by about 0.2 points, in both directions.
+- If seed 2 is also below B, the criterion is met whatever the size, because the mean condition is already secured by seed 1.
+- **At the fixed threshold T0 it is worse than B on F5** (stored, rounded scores, provisional): FRR 87.9 against 57.3, SAR 0.6 against 2.8, DCF 1.68
+  against 1.12. Bona fide reference scores have an SD of only 0.03, tau sits just above them, and a small shift crosses it. T1 will test this.
+- R of bona fide on F5 is 18.3 and the effective rank of spoof z_a 1.03: better ranking, not invariance.
