@@ -1,0 +1,124 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "not_performed": [
+    "identity of one real person under two speaker ids cannot be detected"
+  ],
+  "counts": {
+    "train": {
+      "utterances": 182357,
+      "labels": {
+        "spoof": 163560,
+        "bonafide": 18797
+      },
+      "speakers": 400,
+      "attacks": {
+        "A01": 20445,
+        "A02": 20445,
+        "A03": 20445,
+        "A04": 20445,
+        "A05": 20445,
+        "A06": 20445,
+        "A07": 20445,
+        "A08": 20445
+      }
+    },
+    "dev": {
+      "utterances": 140950,
+      "labels": {
+        "spoof": 109616,
+        "bonafide": 31334
+      },
+      "speakers": 785,
+      "attacks": {
+        "A09": 13702,
+        "A10": 13702,
+        "A11": 13702,
+        "A12": 13702,
+        "A13": 13702,
+        "A14": 13702,
+        "A15": 13702,
+        "A16": 13702
+      }
+    }
+  },
+  "dev_partition": {
+    "source": "split_speakers",
+    "seed": 20261217,
+    "report": {
+      "dev_select": {
+        "n_speakers": 314,
+        "n_utterances": 58991,
+        "key_counts": {
+          "spoof": 46272,
+          "bonafide": 12719
+        },
+        "gender_counts_speakers": {
+          "M": 157,
+          "F": 157
+        },
+        "missing_attacks": [],
+        "attack_counts": {
+          "A09": 5784,
+          "A10": 5784,
+          "A11": 5784,
+          "A12": 5784,
+          "A13": 5784,
+          "A14": 5784,
+          "A15": 5784,
+          "A16": 5784,
+          "bonafide": 12719
+        }
+      },
+      "dev_cal": {
+        "n_speakers": 235,
+        "n_utterances": 42266,
+        "key_counts": {
+          "spoof": 32984,
+          "bonafide": 9282
+        },
+        "gender_counts_speakers": {
+          "M": 118,
+          "F": 117
+        },
+        "missing_attacks": [],
+        "attack_counts": {
+          "A09": 4123,
+          "A10": 4123,
+          "A11": 4123,
+          "A12": 4123,
+          "A13": 4123,
+          "A14": 4123,
+          "A15": 4123,
+          "A16": 4123,
+          "bonafide": 9282
+        }
+      },
+      "dev_probe": {
+        "n_speakers": 236,
+        "n_utterances": 39693,
+        "key_counts": {
+          "spoof": 30360,
+          "bonafide": 9333
+        },
+        "gender_counts_speakers": {
+          "M": 118,
+          "F": 118
+        },
+        "missing_attacks": [],
+        "attack_counts": {
+          "A09": 3795,
+          "A10": 3795,
+          "A11": 3795,
+          "A12": 3795,
+          "A13": 3795,
+          "A14": 3795,
+          "A15": 3795,
+          "A16": 3795,
+          "bonafide": 9333
+        }
+      }
+    }
+  }
+}
