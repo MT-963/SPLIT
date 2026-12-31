@@ -1,0 +1,128 @@
+{
+  "frozen_utc": "2026-12-31T09:27:33Z",
+  "seeds": [
+    0
+  ],
+  "splitlib_source_sha256": "ec5a06460a8c69bea7359e641f899194c23bae40ac5fb9fbaa1d68c740b3f4c6",
+  "expected": {
+    "splits_sha256": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+    "schedule_sha256": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+    "plan_sha256": "453717d739771ef1ba02bd7439f275735729b863d498b779dea524bf1d7aba93",
+    "fold": "LOFO-F5-REDUCED-without-F3",
+    "train_parents": 182357
+  },
+  "updates": 6000,
+  "checkpoint_policies": {
+    "A": "best.pt, lowest dev_select mean EER over reference, F1, F2",
+    "B": "last.pt, averaged weights at update 6000 (primary)"
+  },
+  "protocol_sha256": "632065d9850236fa015ee9e83a6edb09fd408b0d71d965fbd79af81a098d7721",
+  "experiments": [
+    {
+      "order": 1,
+      "id": "INV-MSE",
+      "run_name": "p3-inv-mse",
+      "seed": 0,
+      "derived_from": "C",
+      "changes": {
+        "objective.preset": "INV",
+        "objective.lambda_var": null,
+        "objective.inv_distance": "mse"
+      },
+      "config": "configs/p3-inv-mse.yaml",
+      "config_file_sha256": "0c39f6b5ff8a48cc15e76aa8ceb7872e6206ad89cb148766da10fd3f7d4390f3",
+      "config_sha256": "bea51d8ab9ff50711edc307dd203810babfbda37f6c77c0659851a14871592b5",
+      "compared_with": [
+        "B",
+        "C"
+      ]
+    },
+    {
+      "order": 2,
+      "id": "INV-COS",
+      "run_name": "p3-inv-cos",
+      "seed": 0,
+      "derived_from": "C",
+      "changes": {
+        "objective.preset": "INV",
+        "objective.lambda_var": null,
+        "objective.inv_distance": "cosine"
+      },
+      "config": "configs/p3-inv-cos.yaml",
+      "config_file_sha256": "0f4681db73abf77ccc01924630ba88402273bdee13d9ede4d36bfdbda1c53bce",
+      "config_sha256": "7b744c0e6b20a5237641d76fa41feb981579980f5b2066974b447782436ca3aa",
+      "compared_with": [
+        "INV-MSE",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "order": 3,
+      "id": "INV-REAL",
+      "run_name": "p3-inv-real",
+      "seed": 0,
+      "derived_from": "C",
+      "changes": {
+        "objective.preset": "INV",
+        "objective.lambda_var": null,
+        "objective.inv_distance": "mse",
+        "objective.inv_weight_bonafide": 0.75,
+        "objective.inv_weight_spoof": 0.25
+      },
+      "config": "configs/p3-inv-real.yaml",
+      "config_file_sha256": "0bf025a4982a512d30bab09ff1d2886bc4bbe5dfad107c55a8dec0ebbcd6e6f1",
+      "config_sha256": "373ea53a7db6c797c225c37bda4dd2d3ba69697dd25093e921b951112743761f",
+      "compared_with": [
+        "INV-MSE",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "order": 4,
+      "id": "INV-FAKE",
+      "run_name": "p3-inv-fake",
+      "seed": 0,
+      "derived_from": "C",
+      "changes": {
+        "objective.preset": "INV",
+        "objective.lambda_var": null,
+        "objective.inv_distance": "mse",
+        "objective.inv_weight_bonafide": 0.25,
+        "objective.inv_weight_spoof": 0.75
+      },
+      "config": "configs/p3-inv-fake.yaml",
+      "config_file_sha256": "7295a41b2d6fbb974ba8fb0369cc830d8b5b1cc7a9df19594fb7a22ad62d1029",
+      "config_sha256": "a36907b23eb6ffbfa9e28daf2ae7b6b1273e69edfcf5002a639c9de4fa877cab",
+      "compared_with": [
+        "INV-REAL",
+        "INV-MSE",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "order": 5,
+      "id": "SPLIT-GRL",
+      "run_name": "p3-split-grl",
+      "seed": 0,
+      "derived_from": "E",
+      "changes": {
+        "objective.preset": "E-ADV",
+        "objective.lambda_adv": 1.0,
+        "objective.grl_alpha_max": 0.1,
+        "objective.grl_steepness": 10.0,
+        "model.heads.adv_hidden": 64
+      },
+      "config": "configs/p3-split-grl.yaml",
+      "config_file_sha256": "afcc6667bb3bf9a18473f6fd5c1fdedd75f1753ead7b73befddcfc81f53db9ea",
+      "config_sha256": "175ac092438166b69c7f9eba23e6706046f825288f48cee291eccfc1632451dc",
+      "compared_with": [
+        "E",
+        "C",
+        "B"
+      ]
+    }
+  ]
+}

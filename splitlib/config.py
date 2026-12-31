@@ -83,6 +83,7 @@ class HeadsConfig:
     proc_stop_gradient: bool = False      # True: it does not train the frontend and backend it reads from
     proc_layer: Optional[int] = None      # None: it reads h; k: mean and std over time of SSL hidden state k
     proc_depth: Optional[int] = None      # layers of its projection head; None = depth
+    adv_hidden: Optional[int] = None      # hidden units of the source adversary (preset E-ADV only)
 
 
 @dataclass
@@ -94,7 +95,7 @@ class ModelConfig:
 
 @dataclass
 class ObjectiveConfig:
-    preset: Literal["A", "B", "C", "D", "E"] = "E"
+    preset: Literal["A", "B", "C", "D", "E", "INV", "E-ADV"] = "E"
     lambda_inv: Optional[float] = None    # None = 1.0 when the preset uses the term
     lambda_var: Optional[float] = None
     lambda_proc: Optional[float] = None
@@ -102,6 +103,14 @@ class ObjectiveConfig:
     lambda_cov: Optional[float] = None    # not part of any preset: None = off; allowed with C, D and E
     gamma: float = 1.0
     eps: float = 1e-4
+    # Preset INV only:
+    inv_distance: Optional[Literal["mse", "cosine"]] = None    # None = mse
+    inv_weight_bonafide: Optional[float] = None   # class-conditional consistency; the two weights sum to 1
+    inv_weight_spoof: Optional[float] = None      # both None: plain mean over all pairs
+    # Preset E-ADV only; alpha = grl_alpha_max * (2 / (1 + exp(-grl_steepness * p)) - 1), p = completed updates / max_updates
+    lambda_adv: Optional[float] = None
+    grl_alpha_max: Optional[float] = None
+    grl_steepness: Optional[float] = None
 
 
 @dataclass
@@ -126,6 +135,7 @@ class TrainConfig:
     eval_every: Optional[int] = None
     select_on: list[str] = field(default_factory=lambda: ["reference"])   # best.pt: lowest mean EER over these; seen families only
     select_parents: int = 2000    # dev_select parents per class for each family in select_on; reference always uses all
+    select_scores: Optional[Literal["autocast"]] = None    # None: exact last layer; autocast: as in runs before d773043
     ema: Optional[float] = None   # decay of a running average of the weights; it is what is selected, calibrated, evaluated
     log_every: int = 10
     amp: Literal["off", "bf16", "fp16"] = "off"
@@ -274,6 +284,24 @@ def to_dict(cfg) -> dict:
     return dataclasses.asdict(cfg)
 
 
+# Fields added after runs had been recorded. At their default they change nothing and are left out of the identity, so the
+# config_sha256 of an earlier run stays what its run.json says.
+LATER_FIELDS = (("model", "heads", "adv_hidden"), ("objective", "inv_distance"), ("objective", "inv_weight_bonafide"),
+                ("objective", "inv_weight_spoof"), ("objective", "lambda_adv"), ("objective", "grl_alpha_max"),
+                ("objective", "grl_steepness"), ("train", "select_scores"))
+
+
+def identity_dict(cfg) -> dict:
+    out = to_dict(cfg)
+    for *parents, name in LATER_FIELDS:
+        node = out
+        for p in parents:
+            node = node[p]
+        if node[name] is None:
+            del node[name]
+    return out
+
+
 def digest(obj) -> str:
     """sha256 of canonical JSON."""
     return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
@@ -285,7 +313,7 @@ def validate(cfg: Config) -> None:
     from .corpora import CORPORA
     from .folds import Fold
     from .frontends import FRONTENDS
-    from .objective import resolve_weights
+    from .objective import resolve_weights, uses_source_adversary
     from .processing import validate_operators
     from .registry import check_backbone_allowed, check_dataset_allowed, load_backbones, load_datasets
 
@@ -318,6 +346,15 @@ def validate(cfg: Config) -> None:
         raise ConfigError("optim.grad_clip must be positive or null")
     if min(cfg.model.heads.dim_a, cfg.model.heads.dim_p, cfg.model.heads.depth) < 1:
         raise ConfigError("model.heads dimensions and depth must be >= 1")
+    heads = cfg.model.heads
+    if uses_source_adversary(cfg.objective.preset):
+        if not heads.adv_hidden or heads.adv_hidden < 1:
+            raise ConfigError(f"preset {cfg.objective.preset} needs model.heads.adv_hidden >= 1")
+        if not heads.proc_stop_gradient:
+            raise ConfigError(f"preset {cfg.objective.preset} needs model.heads.proc_stop_gradient=true: the reversed "
+                              "gradient must not reach the shared frontend and backend")
+    elif heads.adv_hidden is not None:
+        raise ConfigError(f"model.heads.adv_hidden is set but preset {cfg.objective.preset} has no source adversary")
 
     if cfg.track != SYNTHETIC:
         check_dataset_allowed(load_datasets(REGISTRY_DIR / "datasets.yaml"), corpus.name, cfg.track)

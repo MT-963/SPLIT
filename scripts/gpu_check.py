@@ -16,7 +16,7 @@ from splitlib.audio import SAMPLE_RATE
 from splitlib.config import load_config
 from splitlib.folds import Fold
 from splitlib.model import SplitModel
-from splitlib.objective import SplitObjective, uses_processed_views, uses_processing_branch
+from splitlib.objective import SplitObjective, uses_processed_views, uses_processing_branch, uses_source_adversary
 from splitlib.trainer import autocast, parameter_groups, resolve_device
 from splitlib.views import TrainBatch
 
@@ -47,7 +47,8 @@ def measure(cfg, device, updates: int) -> dict:
         optimizer.zero_grad(set_to_none=True)
         for _ in range(cfg.batch.accumulate):
             with autocast(cfg.train.amp, device):
-                out = model(batch.wave, batch.lengths, processing=branch)
+                out = model(batch.wave, batch.lengths, processing=branch,
+                            grl_alpha=0.1 if uses_source_adversary(cfg.objective.preset) else None)
             scaler.scale(objective(out, batch).total / cfg.batch.accumulate).backward()
         scaler.step(optimizer)
         scaler.update()

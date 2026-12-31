@@ -17,12 +17,14 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from .config import REPO_ROOT, SYNTHETIC, Config, build, digest, to_dict, validate_for_training
+from .config import REPO_ROOT, SYNTHETIC, Config, build, digest, identity_dict, to_dict, validate_for_training
 from .corpora import load_corpus, partition_dev
+from .diagnostics import spectrum
 from .folds import REFERENCE, Fold
 from .metrics import DCF, eer, select_threshold
 from .model import SplitModel
-from .objective import SplitObjective, uses_processed_views, uses_processing_branch
+from .objective import (MECHANISM_PRESETS, SplitObjective, grl_alpha, uses_processed_views, uses_processing_branch,
+                        uses_source_adversary)
 from .processing import OperatorSet
 from .records import DEV, TRAIN, audit, fingerprint
 from .schedule import TrainingSchedule, choose_view, stable_hash
@@ -134,6 +136,25 @@ def update_average(average: SplitModel, model: SplitModel, decay: float, update:
         a.copy_(b)
 
 
+def monitors(out, batch, res) -> dict:
+    """What the mechanism presets log beside the losses: consistency per class, the size of each weighted term's gradient at
+    z_a, and for the processing branch its accuracy, the adversary's accuracy and the health of z_p."""
+    row = {k: float(v) for k, v in res.monitors.items()}
+    row["grad_norm_z_a"] = {}
+    for name, term in res.weighted.items():
+        g = torch.autograd.grad(term, out.z_a, retain_graph=True, allow_unused=True)[0]
+        if g is not None:
+            row["grad_norm_z_a"][name] = float(torch.linalg.vector_norm(g.float()))
+    if out.z_p is not None:
+        z = out.z_p.detach().float()
+        row["proc_accuracy"] = float((out.proc_logits.argmax(1) == batch.family_index).float().mean())
+        row["z_p_variance"] = float(z.var(0).mean())
+        row["z_p_effective_rank"] = spectrum(z.cpu().numpy())["effective_rank"]
+    if out.adv_logit is not None:
+        row["adv_accuracy"] = float(((out.adv_logit > 0).long() == batch.label).float().mean())
+    return row
+
+
 # ------------------------------------------------------------------ data of one experiment
 class ExperimentData:
     """Audited corpus, dev partitions, seen-family operators and the training schedule."""
@@ -186,9 +207,9 @@ def spoof_scores(model: SplitModel, z_a: torch.Tensor) -> torch.Tensor:
 
 
 @torch.no_grad()
-def score_views(model, builder, views, cfg: Config, device, embeddings: bool = False):
+def score_views(model, builder, views, cfg: Config, device, embeddings: bool = False, autocast_scores=None):
     """Scores (float64) in the order of `views`; optionally embeddings. The processing branch runs only
-    when embeddings are exported."""
+    when embeddings are exported. `autocast_scores`, an array of the same length, receives the last layer's own output."""
     was_training = model.training
     model.eval()
     scores = np.full(len(views), np.nan)
@@ -198,6 +219,8 @@ def score_views(model, builder, views, cfg: Config, device, embeddings: bool = F
         with autocast(cfg.train.amp, device):
             out = model(wave.to(device), lengths.to(device), processing=want_p)
         scores[idx.numpy()] = spoof_scores(model, out.z_a).cpu().numpy()
+        if autocast_scores is not None:
+            autocast_scores[idx.numpy()] = out.spoof_logit.double().cpu().numpy()
         if embeddings:
             for name in ("h", "z_a", "z_p"):
                 v = getattr(out, name)
@@ -229,6 +252,7 @@ class Trainer:
             torch.backends.cudnn.benchmark = False
         self.processed = uses_processed_views(cfg.objective.preset)
         self.branch = uses_processing_branch(cfg.objective.preset)
+        self.adversary = uses_source_adversary(cfg.objective.preset)
         self.data = ExperimentData(cfg)
         self.selection = selection_views(self.data, cfg.train.select_on, cfg.train.select_parents)
         self.dcf = DCF(cfg.dcf.cost_reject_bonafide, cfg.dcf.cost_accept_spoof, cfg.dcf.prior_spoof)
@@ -238,9 +262,9 @@ class Trainer:
         self.objective = SplitObjective(cfg.objective)
         self.optimizer = torch.optim.AdamW(parameter_groups(self.model, cfg.optim), weight_decay=cfg.optim.weight_decay)
         self.scaler = torch.amp.GradScaler(self.device.type, enabled=cfg.train.amp == "fp16")
-        self.update, self.skipped, self.best = 0, 0, None
+        self.update, self.skipped, self.clipped, self.best = 0, 0, 0, None
         self.identity = {
-            "config_sha256": digest(to_dict(cfg)), "splits_sha256": self.data.splits_sha256,
+            "config_sha256": digest(identity_dict(cfg)), "splits_sha256": self.data.splits_sha256,
             "schedule_sha256": self.data.schedule_sha256, "class_map": self.data.fold.class_map,
             "fold": self.data.fold.label}
         if resume is None:
@@ -287,7 +311,7 @@ class Trainer:
         if full:
             s |= {"optimizer": self.optimizer.state_dict(), "scaler": self.scaler.state_dict(), "rng": rng_state(),
                   "average": self.average.state_dict() if self.average is not None else None,
-                  "skipped": self.skipped, "next_micro_batch": self.update * self.cfg.batch.accumulate}
+                  "skipped": self.skipped, "clipped": self.clipped, "next_micro_batch": self.update * self.cfg.batch.accumulate}
         return s
 
     def _restore(self, s: dict) -> None:
@@ -300,6 +324,7 @@ class Trainer:
         self.optimizer.load_state_dict(s["optimizer"])
         self.scaler.load_state_dict(s["scaler"])
         self.update, self.best, self.skipped = s["update"], s["best"], s["skipped"]
+        self.clipped = s.get("clipped", 0)               # not recorded before phase 3
         if s["next_micro_batch"] != self.update * self.cfg.batch.accumulate:
             raise RunError("incompatible resume: sampler position")
         # Rows logged after the last checkpoint belong to updates that are repeated now.
@@ -316,12 +341,16 @@ class Trainer:
     def _step(self, batches) -> dict:
         acc = self.cfg.batch.accumulate
         self.optimizer.zero_grad(set_to_none=True)
-        raw, weighted, total, counts, families = {}, {}, 0.0, {}, {}
+        raw, weighted, total, counts, families, extra = {}, {}, 0.0, {}, {}, {}
+        alpha = grl_alpha(self.cfg.objective, self.update, self.cfg.train.max_updates) if self.adversary else None
+        monitor = self.cfg.objective.preset in MECHANISM_PRESETS and self._logs(self.update + 1)
         for _ in range(acc):
             batch = next(batches).to(self.device)
             with autocast(self.cfg.train.amp, self.device):
-                out = self.model(batch.wave, batch.lengths, processing=self.branch)
+                out = self.model(batch.wave, batch.lengths, processing=self.branch, grl_alpha=alpha)
             res = self.objective(out, batch)
+            if monitor:                                  # of the last micro-batch; reads the graph, changes nothing
+                extra = {"monitors": monitors(out, batch, res), **({"grl_alpha": alpha} if self.adversary else {})}
             self.scaler.scale(res.total / acc).backward()
             total += float(res.total.detach()) / acc
             for k in res.raw:
@@ -339,6 +368,7 @@ class Trainer:
         norm = float(torch.nn.utils.clip_grad_norm_(params, clip))
         if not np.isfinite(norm) and not self.scaler.is_enabled():
             raise RunError(f"non-finite gradient norm at update {self.update + 1}")
+        self.clipped += norm > clip
         factor = lr_factor(self.update, self.cfg.optim, self.cfg.train.max_updates)
         for g in self.optimizer.param_groups:
             g["lr"] = factor * (self.cfg.optim.lr_ssl if g["name"] == "ssl" else self.cfg.optim.lr_other)
@@ -349,21 +379,33 @@ class Trainer:
         self.skipped += not np.isfinite(norm)
         finite = {k: v if np.isfinite(v) else None for k, v in norms.items()}
         return {"loss": total, "raw": raw, "weighted": weighted, "grad_norm": norm if np.isfinite(norm) else None,
-                "grad_norms": finite, "micro_batch_counts": counts, "family_views": families}
+                "grad_norms": finite, "micro_batch_counts": counts, "family_views": families,
+                "clipped_updates": self.clipped, **extra}
+
+    def _logs(self, update: int) -> bool:
+        t = self.cfg.train
+        return update % t.log_every == 0 or update == 1 or update % t.eval_every == 0 or update == t.max_updates
 
     def _select(self) -> dict:
         views = self.selection
         chosen = self.model if self.average is None else self.average
-        scores = score_views(chosen, self.data.builder, views, self.cfg, self.device)
-        by_condition = {c: eer(scores[rows], [views[i].label for i in rows]) for c in self.cfg.train.select_on
-                        for rows in [[i for i, v in enumerate(views) if v.condition == c]]}
+        rounded = np.full(len(views), np.nan) if self.cfg.train.select_scores == "autocast" else None
+        exact = score_views(chosen, self.data.builder, views, self.cfg, self.device, autocast_scores=rounded)
+
+        def errors(scores):
+            return {c: eer(scores[rows], [views[i].label for i in rows]) for c in self.cfg.train.select_on
+                    for rows in [[i for i, v in enumerate(views) if v.condition == c]]}
+        by_condition = errors(exact if rounded is None else rounded)
         value = sum(by_condition.values()) / len(by_condition)
+        extra = {} if rounded is None else {"exact_by_condition": errors(exact)}
+        if self.device.type == "cuda":
+            extra["peak_memory_gb"] = torch.cuda.max_memory_allocated() / 1e9
         improved = self.best is None or value < self.best["dev_select_mean_eer"]
         if improved:
             self.best = {"dev_select_mean_eer": value, "update": self.update}
             save_atomic(self._state(full=False), self.run_dir / "best.pt")
         return {"dev_select_eer": by_condition[REFERENCE], "dev_select_mean_eer": value, "by_condition": by_condition,
-                "improved": improved}
+                "improved": improved, **extra}
 
     def fit(self, stop_after: int | None = None) -> bool:
         """Train to max_updates, or pause at the first checkpoint at/after `stop_after`. True = finished."""
@@ -377,7 +419,7 @@ class Trainer:
                 row = self._step(batches)
                 self.update += 1
                 checkpoint = self.update % t.eval_every == 0 or self.update == t.max_updates
-                if self.update % t.log_every == 0 or self.update == 1 or checkpoint:
+                if self._logs(self.update):
                     micro = self.update * acc
                     self._log({"type": "train", "update": self.update, **row, "skipped_updates": self.skipped,
                                "epoch_bonafide": (micro - 1) // self.data.schedule.batches_per_pass(0),

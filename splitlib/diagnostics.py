@@ -58,7 +58,7 @@ def geometry(z: np.ndarray, parents, labels, conditions, max_n: int = 2000) -> d
     return out
 
 
-def probe(x, y, groups, kind: str, seed: int = 0, steps: int = 300) -> dict:
+def probe(x, y, groups, kind: str, seed: int = 0, steps: int = 300, device: str = "cpu") -> dict:
     """Balanced accuracy of a probe trained on frozen embeddings; fit and test groups are disjoint."""
     x, groups = np.asarray(x, dtype=np.float32), np.asarray(groups)
     names, target = np.unique(np.asarray(y), return_inverse=True)
@@ -68,11 +68,13 @@ def probe(x, y, groups, kind: str, seed: int = 0, steps: int = 300) -> dict:
         return {"balanced_accuracy": None, "note": "a class is missing from the fit or test groups"}
     mean, std = x[fit].mean(0), x[fit].std(0) + 1e-6
     xf, xt = torch.from_numpy((x[fit] - mean) / std), torch.from_numpy((x[test] - mean) / std)
-    yf = torch.from_numpy(target[fit])
+    yf = torch.from_numpy(target[fit]).to(device)
+    xf, xt = xf.to(device), xt.to(device)
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
         d, k = x.shape[1], len(names)
         net = nn.Linear(d, k) if kind == "linear" else nn.Sequential(nn.Linear(d, 64), nn.ReLU(), nn.Linear(64, k))
+        net = net.to(device)                                # initialised on the CPU: the same start on every device
         weight = 1.0 / torch.bincount(yf, minlength=k).float()
         opt = torch.optim.AdamW(net.parameters(), lr=1e-2, weight_decay=1e-2)
         for _ in range(steps):
@@ -80,7 +82,7 @@ def probe(x, y, groups, kind: str, seed: int = 0, steps: int = 300) -> dict:
             nn.functional.cross_entropy(net(xf), yf, weight=weight).backward()
             opt.step()
         with torch.no_grad():
-            pred = net(xt).argmax(1).numpy()
+            pred = net(xt).argmax(1).cpu().numpy()
     truth = target[test]
     recall = [float((pred[truth == j] == j).mean()) for j in range(len(names))]
     return {"balanced_accuracy": float(np.mean(recall)), "chance": 1 / len(names), "classes": names.tolist(),

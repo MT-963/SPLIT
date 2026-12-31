@@ -1,0 +1,316 @@
+{
+  "B": {
+    "folder": "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-B-seed0",
+    "preset": "B",
+    "active_weights": {
+      "cls": 1.0
+    },
+    "config_sha256": "30ea62945d8adccc1949aea8a79cef0cc96905259ba1c92001bb21af95f9279d",
+    "splits_sha256": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+    "schedule_sha256": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+    "class_map": {
+      "reference": 0,
+      "F1": 1,
+      "F2": 2,
+      "F4": 3
+    },
+    "fold": "LOFO-F5-REDUCED-without-F3",
+    "train_parents": 182357,
+    "training_source_sha256": "793167ebe16c6c10c44f99d060d2da290ad68822f7e6af3fb850cfdf6ccdccdf",
+    "environment": {
+      "python": "3.12.3",
+      "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+      "packages": {
+        "torch": "2.8.0+cu129",
+        "transformers": "5.27.1",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "soundfile": "0.14.0",
+        "PyYAML": "6.0.5"
+      },
+      "cuda": "12.9",
+      "gpu": "NVIDIA RTX A5000"
+    },
+    "plan_sha256": "453717d739771ef1ba02bd7439f275735729b863d498b779dea524bf1d7aba93",
+    "evaluation": "f3_dev_probe-453717d7",
+    "selected_update": 1000,
+    "selected_eer_exact_scores": {
+      "reference": 0.03406530823305801,
+      "F1": 0.033859347319998866,
+      "F2": 0.03096359172624319,
+      "F3": 0.03610428209816076,
+      "F4": 0.041244972470078335,
+      "F5": 0.1878040551843537
+    },
+    "last_update": 6000,
+    "last_eer": {
+      "reference": 0.0467110732497928,
+      "F3": 0.053890737486813126,
+      "F5": 0.19607940013950242
+    },
+    "leakage_probes": {
+      "processing_from_z_a": {
+        "linear": {
+          "balanced_accuracy": 0.2529653428842305,
+          "chance": 0.2,
+          "classes": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "reference"
+          ],
+          "n_fit": 103535,
+          "n_test": 94930,
+          "fit_test_groups_disjoint": true
+        },
+        "mlp": {
+          "balanced_accuracy": 0.2753081217739387,
+          "chance": 0.2,
+          "classes": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "reference"
+          ],
+          "n_fit": 103535,
+          "n_test": 94930,
+          "fit_test_groups_disjoint": true
+        }
+      },
+      "source_from_z_p": "not available: this preset has no processing branch"
+    },
+    "files_sha256": {
+      "calibration.json": "6cd4dbc892c6be8947f89090899d848e5ab657cc87b35703cbeded8a4a8fb86f",
+      "calibration_processed.json": "8ddb8682d74cf8753e30624c75d3f8be156f9ea916fc967fc29db0711d5b8def",
+      "config.json": "8c0b0926ecb59bf6317aa1ab8b7bd99441ac5b9ea2377fa6350c87caf60ae198",
+      "data_audit.json": "2ada4b7e0263b7042db4b1d4c5dfaaffd4ba80bdffc800497109fa0ca7d81c12",
+      "diagnostics.json": "1449a25bd994c40eab542d9adf7c7b68712461b484fd64ab47f1044588aeca21",
+      "last_eer.json": "68fcb33e7ce80006cc00e2329dc96edbe6002cdbf4c100be88218ccffd50e2da",
+      "metrics.jsonl": "cff6007a035c6d74a0fd1c12e2e3ef0b31d402fe8b71cf82202b53e471e831b3",
+      "report.json": "1f6097b24ae8441c1a795657825be656523dbf5014676d6cf906c81bb571e3d6",
+      "run.json": "fa7bf7bdaff5ac7249bb335ea97efc9c16537aade76f236e165faa39939985d2",
+      "summary-n5-p2.csv": "698ed32003cf4b1efc33c1fac3e06e5271be887a85c5b9063ebb56dd93be3e08"
+    }
+  },
+  "C": {
+    "folder": "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-inv0.1-C-seed0",
+    "preset": "C",
+    "active_weights": {
+      "cls": 1.0,
+      "inv": 0.1,
+      "var": 0.001
+    },
+    "config_sha256": "a48a7a31150f17b5fcc28749d3bb7b9e32456e30d42e50cf26f53d5e98ccba91",
+    "splits_sha256": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+    "schedule_sha256": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+    "class_map": {
+      "reference": 0,
+      "F1": 1,
+      "F2": 2,
+      "F4": 3
+    },
+    "fold": "LOFO-F5-REDUCED-without-F3",
+    "train_parents": 182357,
+    "training_source_sha256": "793167ebe16c6c10c44f99d060d2da290ad68822f7e6af3fb850cfdf6ccdccdf",
+    "environment": {
+      "python": "3.12.3",
+      "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+      "packages": {
+        "torch": "2.8.0+cu129",
+        "transformers": "5.27.1",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "soundfile": "0.14.0",
+        "PyYAML": "6.0.5"
+      },
+      "cuda": "12.9",
+      "gpu": "NVIDIA RTX A5000"
+    },
+    "plan_sha256": "453717d739771ef1ba02bd7439f275735729b863d498b779dea524bf1d7aba93",
+    "evaluation": "f3_dev_probe-453717d7",
+    "selected_update": 2000,
+    "selected_eer_exact_scores": {
+      "reference": 0.02871865694808129,
+      "F1": 0.03043222040538715,
+      "F2": 0.023697416070901457,
+      "F3": 0.04170630141082114,
+      "F4": 0.03612075113636893,
+      "F5": 0.1684399548713414
+    },
+    "last_update": 6000,
+    "last_eer": {
+      "reference": 0.04081658160575187,
+      "F3": 0.05077255194179013,
+      "F5": 0.15953025813880706
+    },
+    "leakage_probes": {
+      "processing_from_z_a": {
+        "linear": {
+          "balanced_accuracy": 0.22866322553460444,
+          "chance": 0.2,
+          "classes": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "reference"
+          ],
+          "n_fit": 103535,
+          "n_test": 94930,
+          "fit_test_groups_disjoint": true
+        },
+        "mlp": {
+          "balanced_accuracy": 0.24189402717792058,
+          "chance": 0.2,
+          "classes": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "reference"
+          ],
+          "n_fit": 103535,
+          "n_test": 94930,
+          "fit_test_groups_disjoint": true
+        }
+      },
+      "source_from_z_p": "not available: this preset has no processing branch"
+    },
+    "files_sha256": {
+      "calibration.json": "e0d986d294721d1101d427f544a401be2350b4b95bba0104cc4c68ebc6a8986e",
+      "calibration_processed.json": "1a0f3d63567fb2d8e7d57921fc1c4521db4610f5ec1bda9febe712068fefc9fc",
+      "config.json": "f3c149436d92e4b0b138d9a72c650127f4128566e5e964b5971167ede622205d",
+      "data_audit.json": "63da5071d0bccb78d7ff8b194c3d11a26f84a086e2de5b5849aa93b1f213f4c5",
+      "diagnostics.json": "67bcc3638842a24be3142ccf246457f566bac8861e062a263017dc247919c22e",
+      "last_eer.json": "b8fae06fece8c9bddd0a383b7acce0843f3f3e41eebed882a4a351efb5103fde",
+      "metrics.jsonl": "a40e72de243be15b62048f82bc536cdc60d1936577386dfe11aa2f7015bf83ac",
+      "report.json": "999e378e012f6a2bdebcebb20eb23b25149d905024eb7eeb0e9cb164eeb4f66f",
+      "run.json": "69e1261f834452a5c2d05f973bdf469b2772b898af6d15ac9279ba72913f27e9",
+      "summary-n5-p2-inv0.1.csv": "fa1810e0acdf9799ed1145bb3150a85ffffff654d0a289f8b1ba961d0e333a59"
+    }
+  },
+  "E": {
+    "folder": "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-tap3nv0.1-E-seed0",
+    "preset": "E",
+    "active_weights": {
+      "cls": 1.0,
+      "inv": 0.1,
+      "var": 0.001,
+      "proc": 1.0,
+      "orth": 1.0
+    },
+    "config_sha256": "d781a2a79fdca97165cb30267cea20d31611d60a982600f0f122e14c89f73ec2",
+    "splits_sha256": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+    "schedule_sha256": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+    "class_map": {
+      "reference": 0,
+      "F1": 1,
+      "F2": 2,
+      "F4": 3
+    },
+    "fold": "LOFO-F5-REDUCED-without-F3",
+    "train_parents": 182357,
+    "training_source_sha256": "793167ebe16c6c10c44f99d060d2da290ad68822f7e6af3fb850cfdf6ccdccdf",
+    "environment": {
+      "python": "3.12.3",
+      "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+      "packages": {
+        "torch": "2.8.0+cu129",
+        "transformers": "5.27.1",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "soundfile": "0.14.0",
+        "PyYAML": "6.0.5"
+      },
+      "cuda": "12.9",
+      "gpu": "NVIDIA RTX A5000"
+    },
+    "plan_sha256": "453717d739771ef1ba02bd7439f275735729b863d498b779dea524bf1d7aba93",
+    "evaluation": "f3_dev_probe-453717d7",
+    "selected_update": 6000,
+    "selected_eer_exact_scores": {
+      "reference": 0.030518731823708553,
+      "F1": 0.03139198259056965,
+      "F2": 0.027433484355101897,
+      "F3": 0.02827379704554666,
+      "F4": 0.040936031100489614,
+      "F5": 0.2097879077979493
+    },
+    "last_update": 6000,
+    "last_eer": {
+      "reference": 0.030518731823708553,
+      "F3": 0.02827379704554666,
+      "F5": 0.2097879077979493
+    },
+    "leakage_probes": {
+      "processing_from_z_a": {
+        "linear": {
+          "balanced_accuracy": 0.21525334456968287,
+          "chance": 0.2,
+          "classes": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "reference"
+          ],
+          "n_fit": 103535,
+          "n_test": 94930,
+          "fit_test_groups_disjoint": true
+        },
+        "mlp": {
+          "balanced_accuracy": 0.21695986516380494,
+          "chance": 0.2,
+          "classes": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "reference"
+          ],
+          "n_fit": 103535,
+          "n_test": 94930,
+          "fit_test_groups_disjoint": true
+        }
+      },
+      "source_from_z_p": {
+        "linear": {
+          "balanced_accuracy": 0.771207765293171,
+          "chance": 0.5,
+          "classes": [
+            0,
+            1
+          ],
+          "n_fit": 103535,
+          "n_test": 94930,
+          "fit_test_groups_disjoint": true
+        },
+        "mlp": {
+          "balanced_accuracy": 0.8812338512273068,
+          "chance": 0.5,
+          "classes": [
+            0,
+            1
+          ],
+          "n_fit": 103535,
+          "n_test": 94930,
+          "fit_test_groups_disjoint": true
+        }
+      }
+    },
+    "files_sha256": {
+      "calibration.json": "080d443e45656b1982684a47d661ef1c55705b563242aa53aba27981c572797e",
+      "calibration_processed.json": "4843fe258132dccf85c226df3346b491c5ddf823343f97d79f8d6dfeb8086322",
+      "config.json": "208e7068c3090372a5592f0b83b0b042645a79fac4067f1405fec67f92884a73",
+      "data_audit.json": "20e9670ca8a83bf2718f975840cdbe8570497efd9ba790665676a4a80e89e8d7",
+      "diagnostics.json": "50a2338b5ad7f4dd3d2a999ecc25dacb6026982dfcf737fe0b579125541bed25",
+      "last_eer.json": "8c87de4976bf36ed563cd8843d680d9600b779aaf3807c54f8650523bd2fc04f",
+      "metrics.jsonl": "831853eb3eb0d3bbe79fb18c44c4e3a65f9d5764df112ac548e545532d76b024",
+      "report.json": "06257a5e3b324f2016d823039f7dc415f5e202b0a9e869c8d27bb2f11f5b12d4",
+      "run.json": "b68500849ffa22c30cff73ec1134d13a86e31c1e2a1e19a1b07cb222e70043f7",
+      "summary-n5-p2-tap3nv0.1.csv": "05ae6d4cf470eb433c51ee4934015ee511c3f24b4a48fcdcbb9c1412e4a878aa"
+    }
+  }
+}
