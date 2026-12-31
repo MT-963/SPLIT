@@ -1,0 +1,11 @@
+Before changes (7811f05), cloud container, CPU, torch 2.16.0: 183 passed.
+After changes (bfcb877), RunPod pod, RTX A5000, torch 2.8.0+cu129: 232 passed, 3 failed.
+
+The three failures are not caused by phase 3. The same three fail with the unchanged commit 7811f05 on the same pod:
+- test_pipeline.py::test_calibration_is_frozen_and_uses_only_dev_cal and
+  test_pipeline.py::test_processed_threshold_uses_seen_families_and_leaves_the_run_unchanged: the fixture calibrates on the GPU, the
+  test rescores on the CPU and compares to 1e-9. Both pass with CUDA_VISIBLE_DEVICES="".
+- test_pod.py::test_an_unknown_pod_id_is_reported: expects a machine without a pod id; a real pod has one in /proc/1/environ.
+
+End to end: presets A to E trained 4 updates on the synthetic corpus (EMA, bf16, CPU) with 7811f05 and with the new code: weights, averaged
+weights, threshold, losses and dev_select EER bit-identical.

@@ -30,5 +30,7 @@ torch=$("$PY" -c "import torch; assert torch.cuda.is_available(), 'torch sees no
 "$PY" -m pip install -q "torch==$torch" "torchaudio==$torch" -r requirements.txt "speechbrain==1.1.2" \
   numpy==2.5.5 scipy==1.18.1 soundfile==0.14.0 PyYAML==6.0.5 transformers==5.27.1 tokenizers==0.23.3 safetensors==0.8.0
 "$PY" -c "import torch, torchaudio, speechbrain; assert torch.cuda.is_available()"
-tmux new-session -d -s phase3 "$PY -u scripts/phase3.py run $(printf '%q ' "$@") 2>&1 | tee -a $LOG"
+OPTIONS=""
+[ $# -gt 0 ] && OPTIONS=$(printf '%q ' "$@")
+tmux new-session -d -s phase3 "$PY -u scripts/phase3.py run $OPTIONS 2>&1 | tee -a $LOG"
 echo "Started. Follow it with: bash scripts/phase3.sh log"
