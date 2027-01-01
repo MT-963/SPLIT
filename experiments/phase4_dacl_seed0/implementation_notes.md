@@ -54,5 +54,13 @@ INV-COS (0.1 (1 - cos)) this is the same geometry with other class weights, plus
 2. One clip at norm 5 for the whole model: a large paired term can shrink the classification step. The clipped share is logged.
 3. The cost of a transferred threshold moves with few files: bona fide scores are very dense near the threshold.
 
+4. **D2 starts in another regime.** In its ten-update smoke test on the GPU (2027-01-01, before training) the weighted margin term was 4.4 against 0.74 for
+   classification, its gradient at the logits 3.6 times as large, and 10 of 10 updates were clipped (0 or 1 of 10 for the others). Nothing
+   was changed. D3 against D2 is therefore confounded by strength and clipping, as declared in `hypothesis_and_comparisons.md`.
+
+## Run log
+- Pod, RTX A5000, commit 7bbc8b5 (after the freeze only the GPU test was corrected). All 15 preflight checks and the validation passed.
+- H1-PRED-KL started 2027-01-01 12:07 UTC.
+
 ## Known limits
 One seed, one held-out family, synthetic noise, F3 not in training, protocol written after the archived F5 results were known.
