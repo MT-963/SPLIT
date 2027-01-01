@@ -61,6 +61,13 @@ INV-COS (0.1 (1 - cos)) this is the same geometry with other class weights, plus
 ## Run log
 - Pod, RTX A5000, commit 7bbc8b5 (after the freeze only the GPU test was corrected). All 15 preflight checks and the validation passed.
 - H1-PRED-KL started 2027-01-01 12:07 UTC.
+- H1-PRED-KL finished 14:46 UTC (610 to 630 of 6000 updates clipped in H1 and H2, none skipped), H2-HAN-ADAPTED 17:26 UTC.
+- **D1-DIRECTIONAL: logits run away** (seen in the training log during the run, no held-out result involved). Mean bona fide / spoof logit: -8 / 8 at
+  update 300, -42 / 43 at 500, -313 / 317 at 1000, -1204 / 1206 at 2140 (H1 then: -8 / 9). Classification loss is 0 from about update 800, so only the
+  directional term still trains; 1735 of 2140 updates were clipped. Explanation from the formula: the reference margin is detached, so the gradient
+  only raises the processed margin; the views share all weights, so the original margin rises too, and no cap stops it. D2, D3 and D5 have the cap m.
+  This is a property of the loss that the validation before training missed. The run goes on as frozen. Consequences: raw margins and shifts of D1 are
+  not comparable with the other models, and policy A for D1 can suffer from ties, because its ranking uses bf16 scores (steps of 8 near 1200).
 
 ## Known limits
 One seed, one held-out family, synthetic noise, F3 not in training, protocol written after the archived F5 results were known.
