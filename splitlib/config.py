@@ -95,7 +95,7 @@ class ModelConfig:
 
 @dataclass
 class ObjectiveConfig:
-    preset: Literal["A", "B", "C", "D", "E", "INV", "E-ADV"] = "E"
+    preset: Literal["A", "B", "C", "D", "E", "INV", "E-ADV", "DACL"] = "E"
     lambda_inv: Optional[float] = None    # None = 1.0 when the preset uses the term
     lambda_var: Optional[float] = None
     lambda_proc: Optional[float] = None
@@ -103,7 +103,7 @@ class ObjectiveConfig:
     lambda_cov: Optional[float] = None    # not part of any preset: None = off; allowed with C, D and E
     gamma: float = 1.0
     eps: float = 1e-4
-    # Preset INV only:
+    # Presets INV and DACL:
     inv_distance: Optional[Literal["mse", "cosine"]] = None    # None = mse
     inv_weight_bonafide: Optional[float] = None   # class-conditional consistency; the two weights sum to 1
     inv_weight_spoof: Optional[float] = None      # both None: plain mean over all pairs
@@ -111,6 +111,17 @@ class ObjectiveConfig:
     lambda_adv: Optional[float] = None
     grl_alpha_max: Optional[float] = None
     grl_steepness: Optional[float] = None
+    # Preset DACL only: B plus the terms whose weight is set (s original logit, s' processed logit, t = 2y - 1)
+    lambda_skl: Optional[float] = None            # symmetric KL between the two Bernoulli posteriors
+    lambda_feat: Optional[float] = None           # squared distance of the L2-normalised embeddings
+    pair_weight_bonafide: Optional[float] = None  # class weights of skl and feat, not renormalised; None = 1
+    pair_weight_spoof: Optional[float] = None
+    lambda_dir: Optional[float] = None            # relu(t (sg(s) - s') - dir_delta)
+    dir_delta: Optional[float] = None
+    lambda_dac: Optional[float] = None            # relu(target - t (s' - dac_threshold))^2 where the original is correct
+    dac_target: Optional[Literal["fixed", "adaptive", "shuffled"]] = None    # dac_margin; own margin; another parent's
+    dac_margin: Optional[float] = None            # the fixed target, or the cap of the original margins
+    dac_threshold: Optional[float] = None
 
 
 @dataclass
@@ -288,7 +299,9 @@ def to_dict(cfg) -> dict:
 # config_sha256 of an earlier run stays what its run.json says.
 LATER_FIELDS = (("model", "heads", "adv_hidden"), ("objective", "inv_distance"), ("objective", "inv_weight_bonafide"),
                 ("objective", "inv_weight_spoof"), ("objective", "lambda_adv"), ("objective", "grl_alpha_max"),
-                ("objective", "grl_steepness"), ("train", "select_scores"))
+                ("objective", "grl_steepness"), ("train", "select_scores"),
+                *(("objective", n) for n in ("lambda_skl", "lambda_feat", "pair_weight_bonafide", "pair_weight_spoof", "lambda_dir",
+                                             "dir_delta", "lambda_dac", "dac_target", "dac_margin", "dac_threshold")))
 
 
 def identity_dict(cfg) -> dict:

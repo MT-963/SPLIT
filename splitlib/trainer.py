@@ -155,6 +155,24 @@ def monitors(out, batch, res) -> dict:
     return row
 
 
+def decision_monitors(model, objective, out, batch, res, step) -> dict:
+    """Preset DACL: margins and penalties of this batch, the size of every weighted term's gradient at the logits, its
+    direction against the classification gradient at z_a, and the scale of the last layer. Reads the graph, changes nothing."""
+    row = {"pairs": objective.describe(out, batch, step), "grad_norm_logit": {}, "grad_cosine_with_cls": {}}
+    at_z = {}
+    for name, term in res.weighted.items():
+        logit, z = torch.autograd.grad(term, (out.spoof_logit, out.z_a), retain_graph=True, allow_unused=True)
+        row["grad_norm_logit"][name] = 0.0 if logit is None else float(torch.linalg.vector_norm(logit.float()))
+        at_z[name] = z.float().flatten()
+    for name, g in at_z.items():
+        size = float(torch.linalg.vector_norm(g) * torch.linalg.vector_norm(at_z["cls"]))
+        if name != "cls":
+            row["grad_cosine_with_cls"][name] = float(g @ at_z["cls"]) / size if size > 0 else None
+    c = model.spoof_classifier
+    row |= {"classifier_norm": float(torch.linalg.vector_norm(c.weight.detach().float())), "classifier_bias": float(c.bias.detach())}
+    return row
+
+
 # ------------------------------------------------------------------ data of one experiment
 class ExperimentData:
     """Audited corpus, dev partitions, seen-family operators and the training schedule."""
@@ -259,7 +277,7 @@ class Trainer:
         resume = load_checkpoint(run_dir / "last.pt") if run_dir else None
         self.model = SplitModel(cfg, architecture=resume["architecture"] if resume else None).to(self.device)
         self.average = copy.deepcopy(self.model).eval().requires_grad_(False) if cfg.train.ema else None
-        self.objective = SplitObjective(cfg.objective)
+        self.objective = SplitObjective(cfg.objective, cfg.run.seed)
         self.optimizer = torch.optim.AdamW(parameter_groups(self.model, cfg.optim), weight_decay=cfg.optim.weight_decay)
         self.scaler = torch.amp.GradScaler(self.device.type, enabled=cfg.train.amp == "fp16")
         self.update, self.skipped, self.clipped, self.best = 0, 0, 0, None
@@ -344,13 +362,15 @@ class Trainer:
         raw, weighted, total, counts, families, extra = {}, {}, 0.0, {}, {}, {}
         alpha = grl_alpha(self.cfg.objective, self.update, self.cfg.train.max_updates) if self.adversary else None
         monitor = self.cfg.objective.preset in MECHANISM_PRESETS and self._logs(self.update + 1)
-        for _ in range(acc):
+        for micro in range(acc):
             batch = next(batches).to(self.device)
             with autocast(self.cfg.train.amp, self.device):
                 out = self.model(batch.wave, batch.lengths, processing=self.branch, grl_alpha=alpha)
-            res = self.objective(out, batch)
+            res = self.objective(out, batch, (self.update, micro))
             if monitor:                                  # of the last micro-batch; reads the graph, changes nothing
                 extra = {"monitors": monitors(out, batch, res), **({"grl_alpha": alpha} if self.adversary else {})}
+                if self.cfg.objective.preset == "DACL":
+                    extra["monitors"] |= decision_monitors(self.model, self.objective, out, batch, res, (self.update, micro))
             self.scaler.scale(res.total / acc).backward()
             total += float(res.total.detach()) / acc
             for k in res.raw:
@@ -372,6 +392,10 @@ class Trainer:
         factor = lr_factor(self.update, self.cfg.optim, self.cfg.train.max_updates)
         for g in self.optimizer.param_groups:
             g["lr"] = factor * (self.cfg.optim.lr_ssl if g["name"] == "ssl" else self.cfg.optim.lr_other)
+        if monitor and self.cfg.objective.preset == "DACL":
+            extra |= {"clipped": norm > clip, "learning_rates": {g["name"]: g["lr"] for g in self.optimizer.param_groups}}
+            if self.device.type == "cuda":
+                extra["gpu_memory_gb"] = torch.cuda.max_memory_allocated() / 1e9
         self.scaler.step(self.optimizer)                 # with fp16, an overflow skips this step
         self.scaler.update()
         if self.average is not None:
