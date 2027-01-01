@@ -41,7 +41,10 @@ def test_controls_are_read_from_the_archive():
 
 @pytest.mark.skipif(not (phase3.HERE / "experiment_manifest.json").exists(), reason="not frozen yet")
 def test_the_frozen_design_is_intact():
-    phase3.check_frozen()
+    """Configurations, protocol and archived files. splitlib was extended for phase 4, so phase 3 cannot be started from here."""
+    phase3.check_frozen(source=False)
+    with pytest.raises(RuntimeError, match="splitlib changed"):
+        phase3.check_frozen()
 
 
 def test_bootstrap_rates_equal_the_repository_metrics():

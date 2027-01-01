@@ -148,14 +148,14 @@ def freeze(out: Path = HERE) -> dict:
     return manifest
 
 
-def check_frozen(out: Path = HERE) -> dict:
-    """Refuse to run anything that is not what was frozen."""
+def check_frozen(out: Path = HERE, source: bool = True) -> dict:
+    """Refuse to run anything that is not what was frozen. `source=False` leaves splitlib out: later phases extend it."""
     from splitlib.trainer import code_state
     manifest, controls = load(out / "experiment_manifest.json"), load(out / "historical_controls.json")
     problems = [f"{e['config']} changed" for e in manifest["experiments"] if sha(out / e["config"]) != e["config_file_sha256"]]
     if sha(out / "protocol.md") != manifest["protocol_sha256"]:
         problems.append("protocol.md changed")
-    if code_state()["source_sha256"] != manifest["splitlib_source_sha256"]:
+    if source and code_state()["source_sha256"] != manifest["splitlib_source_sha256"]:
         problems.append("splitlib changed")
     for c, r in controls.items():
         problems += [f"archived {r['folder']}/{f} changed" for f, h in r["files_sha256"].items() if sha(ROOT / r["folder"] / f) != h]
@@ -225,7 +225,7 @@ class Queue:
 
     def gpu(self) -> None:
         """The largest variant must fit without gradient checkpointing, because the controls ran without it."""
-        out = self.local / "gpu_check_phase3.json"
+        out = self.local / f"gpu_check_{self.out.name}.json"
         if not out.exists():
             largest = self.pipeline(self.manifest["experiments"][-1])
             largest.python("scripts/gpu_check.py", *largest.configs, "--out", out)

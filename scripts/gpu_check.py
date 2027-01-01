@@ -49,7 +49,7 @@ def measure(cfg, device, updates: int) -> dict:
             with autocast(cfg.train.amp, device):
                 out = model(batch.wave, batch.lengths, processing=branch,
                             grl_alpha=0.1 if uses_source_adversary(cfg.objective.preset) else None)
-            scaler.scale(objective(out, batch).total / cfg.batch.accumulate).backward()
+            scaler.scale(objective(out, batch, (0, 0)).total / cfg.batch.accumulate).backward()
         scaler.step(optimizer)
         scaler.update()
     sync()
