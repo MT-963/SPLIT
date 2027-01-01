@@ -1,0 +1,107 @@
+{
+ "checks": [
+  {
+   "check": "splits_sha256",
+   "expected": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+   "found": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+   "ok": true
+  },
+  {
+   "check": "schedule_sha256",
+   "expected": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+   "found": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+   "ok": true
+  },
+  {
+   "check": "fold",
+   "expected": "LOFO-F5-REDUCED-without-F3",
+   "found": "LOFO-F5-REDUCED-without-F3",
+   "ok": true
+  },
+  {
+   "check": "train_parents",
+   "expected": 182357,
+   "found": 182357,
+   "ok": true
+  },
+  {
+   "check": "plan_sha256",
+   "expected": "453717d739771ef1ba02bd7439f275735729b863d498b779dea524bf1d7aba93",
+   "found": "453717d739771ef1ba02bd7439f275735729b863d498b779dea524bf1d7aba93",
+   "ok": true
+  },
+  {
+   "check": "initial weights INV-MSE",
+   "found": [
+    "backend",
+    "frontend",
+    "head_a",
+    "spoof_classifier"
+   ],
+   "expected": "same as the control",
+   "ok": true
+  },
+  {
+   "check": "initial weights INV-COS",
+   "found": [
+    "backend",
+    "frontend",
+    "head_a",
+    "spoof_classifier"
+   ],
+   "expected": "same as the control",
+   "ok": true
+  },
+  {
+   "check": "initial weights INV-REAL",
+   "found": [
+    "backend",
+    "frontend",
+    "head_a",
+    "spoof_classifier"
+   ],
+   "expected": "same as the control",
+   "ok": true
+  },
+  {
+   "check": "initial weights INV-FAKE",
+   "found": [
+    "backend",
+    "frontend",
+    "head_a",
+    "spoof_classifier"
+   ],
+   "expected": "same as the control",
+   "ok": true
+  },
+  {
+   "check": "initial weights SPLIT-GRL",
+   "found": [
+    "backend",
+    "frontend",
+    "head_a",
+    "head_p",
+    "proc_classifier",
+    "source_adversary",
+    "spoof_classifier"
+   ],
+   "expected": "same as the control",
+   "ok": true
+  }
+ ],
+ "environment": {
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "packages": {
+   "torch": "2.8.0+cu129",
+   "transformers": "5.27.1",
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "soundfile": "0.14.0",
+   "PyYAML": "6.0.5"
+  },
+  "cuda": "12.9",
+  "gpu": "NVIDIA RTX A5000"
+ },
+ "environment_differences": {}
+}
