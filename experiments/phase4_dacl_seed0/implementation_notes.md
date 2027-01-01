@@ -68,6 +68,11 @@ INV-COS (0.1 (1 - cos)) this is the same geometry with other class weights, plus
   only raises the processed margin; the views share all weights, so the original margin rises too, and no cap stops it. D2, D3 and D5 have the cap m.
   This is a property of the loss that the validation before training missed. The run goes on as frozen. Consequences: raw margins and shifts of D1 are
   not comparable with the other models, and policy A for D1 can suffer from ties, because its ranking uses bf16 scores (steps of 8 near 1200).
+- D1 finished 20:05 UTC (mean logits -2954 / 2942, 5595 of 6000 updates clipped), D2 finished 22:45 UTC (-10.8 / 10.7, 744 clipped). None skipped.
+- **Saturation in training, seen before any held-out result.** Median clean training margins of D2 and D3 are 10.3 to 10.7 from about update 600 on, so
+  their targets are then the same and the margin term is mostly 0. On training data the two differ mainly in the first several hundred updates. A
+  small difference between D2, D3 and D5 on F5 says little about the adaptive target or about the recording's own margin. The dev_cal margins of B
+  at update 1000 (about 8.5) had suggested a longer active phase.
 
 ## Known limits
 One seed, one held-out family, synthetic noise, F3 not in training, protocol written after the archived F5 results were known.
