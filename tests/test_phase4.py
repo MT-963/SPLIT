@@ -406,5 +406,8 @@ def test_all_variants_and_b_see_the_same_schedule(make_cfg):
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")
 @pytest.mark.parametrize("name", VARIANTS)
 def test_gpu_mixed_precision(make_cfg, name):
-    t = Trainer(variant(make_cfg, name, max_updates=2, eval_every=2, ema=0.5, amp="bf16", device="cuda"))
+    c = variant(make_cfg, name, max_updates=2, eval_every=2, ema=0.5, amp="bf16")
+    c.run.device = "cuda"
+    t = Trainer(c)
+    assert t.device.type == "cuda"
     assert t.fit()
