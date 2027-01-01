@@ -1,0 +1,190 @@
+{
+ "frozen_utc": "2027-01-01T11:39:10Z",
+ "seeds": [
+  0
+ ],
+ "updates": 6000,
+ "splitlib_source_sha256": "81a1b0f2812f9ba1e8aa14ad548d3c6ad81e46275e780a14c8314bd6f7704dc8",
+ "expected": {
+  "splits_sha256": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+  "schedule_sha256": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+  "fold": "LOFO-F5-REDUCED-without-F3",
+  "train_parents": 182357,
+  "plan_sha256": "453717d739771ef1ba02bd7439f275735729b863d498b779dea524bf1d7aba93"
+ },
+ "checkpoint_policies": {
+  "A": "best.pt, lowest dev_select mean EER over reference, F1, F2",
+  "B": "last.pt, averaged weights at update 6000 (primary)"
+ },
+ "primary_endpoint": "F5 DCF at T1, policy B",
+ "primary_historical_comparison": "INV-COS",
+ "documents_sha256": {
+  "protocol.md": "b41ebbd9b7a5c45066eb301fbe721e4f9c13a24e1ecad9a759d922dd27d66fa8",
+  "hypothesis_and_comparisons.md": "b366ffa775a6925520f671f10b90b91662ed3a2db29b235c8c765a96e7ff729b"
+ },
+ "experiments": [
+  {
+   "order": 1,
+   "id": "H1-PRED-KL",
+   "run_name": "p4-h1-pred-kl",
+   "seed": 0,
+   "changes": {
+    "objective.preset": "DACL",
+    "objective.lambda_inv": null,
+    "objective.inv_distance": null,
+    "objective.lambda_skl": 0.5
+   },
+   "config": "configs/p4-h1-pred-kl.yaml",
+   "config_file_sha256": "1cc9ff053609a1b37408104c3d0b822ff38d0d2276bbe8003d8774143c2300ab",
+   "config_sha256": "ee7f030a333371cfdb9bdf01b89047f2d364f20f042a0fdbcd61e625f774a81c",
+   "compared_with": [
+    "INV-COS",
+    "B",
+    "INV-REAL"
+   ]
+  },
+  {
+   "order": 2,
+   "id": "H2-HAN-ADAPTED",
+   "run_name": "p4-h2-han-adapted",
+   "seed": 0,
+   "changes": {
+    "objective.preset": "DACL",
+    "objective.lambda_inv": null,
+    "objective.inv_distance": null,
+    "objective.lambda_skl": 0.5,
+    "objective.lambda_feat": 0.1,
+    "objective.pair_weight_bonafide": 0.4,
+    "objective.pair_weight_spoof": 1.0
+   },
+   "config": "configs/p4-h2-han-adapted.yaml",
+   "config_file_sha256": "6ce0d0b966dfc4cf2d0bfade314a953491de87d2c557fd8aa1e4f3e7f65e0f38",
+   "config_sha256": "42e17d8cc8792ecba4b4d5b283919dd8201eb1315d6a7b15be8c689a4eda619a",
+   "compared_with": [
+    "INV-COS",
+    "B",
+    "H1-PRED-KL",
+    "INV-REAL",
+    "INV-FAKE"
+   ]
+  },
+  {
+   "order": 3,
+   "id": "D1-DIRECTIONAL",
+   "run_name": "p4-d1-directional",
+   "seed": 0,
+   "changes": {
+    "objective.preset": "DACL",
+    "objective.lambda_inv": null,
+    "objective.inv_distance": null,
+    "objective.lambda_dir": 0.1,
+    "objective.dir_delta": 0.0
+   },
+   "config": "configs/p4-d1-directional.yaml",
+   "config_file_sha256": "84b59534cd30b686da24854febaa166e31958bf592c40ef9264e4676fc5a109c",
+   "config_sha256": "893469315a4843a76536db273f7890d4a0cae7ff11204e5e2796343e1084bba2",
+   "compared_with": [
+    "INV-COS",
+    "B",
+    "H1-PRED-KL"
+   ]
+  },
+  {
+   "order": 4,
+   "id": "D2-FIXED-MARGIN",
+   "run_name": "p4-d2-fixed-margin",
+   "seed": 0,
+   "changes": {
+    "objective.preset": "DACL",
+    "objective.lambda_inv": null,
+    "objective.inv_distance": null,
+    "objective.lambda_dac": 0.1,
+    "objective.dac_margin": 10.0,
+    "objective.dac_threshold": 0.0,
+    "objective.dac_target": "fixed"
+   },
+   "config": "configs/p4-d2-fixed-margin.yaml",
+   "config_file_sha256": "ca8cfcf91a7ff28832bd32cb9d1458d2d62464b999dad167ff2c274820b71c1e",
+   "config_sha256": "03d0611acfd2e8acec13d45ae29eb8b32f00f8767bad481c60ddbb1f8614f894",
+   "compared_with": [
+    "INV-COS",
+    "B"
+   ]
+  },
+  {
+   "order": 5,
+   "id": "D3-ADAPTIVE-DAC",
+   "run_name": "p4-d3-adaptive-dac",
+   "seed": 0,
+   "changes": {
+    "objective.preset": "DACL",
+    "objective.lambda_inv": null,
+    "objective.inv_distance": null,
+    "objective.lambda_dac": 0.1,
+    "objective.dac_margin": 10.0,
+    "objective.dac_threshold": 0.0,
+    "objective.dac_target": "adaptive"
+   },
+   "config": "configs/p4-d3-adaptive-dac.yaml",
+   "config_file_sha256": "7d112cb4ccf6e49cc1e249fb2b9a385f47a30f6000e3235075fda5c08b9f1800",
+   "config_sha256": "5fe18df5b77aa1ef841960f80ad491c1684bdddfd3f75fa6c2d6bae1a9dc45d9",
+   "compared_with": [
+    "INV-COS",
+    "B",
+    "D2-FIXED-MARGIN",
+    "D5-SHUFFLED-DAC",
+    "D1-DIRECTIONAL",
+    "H1-PRED-KL",
+    "H2-HAN-ADAPTED",
+    "INV-REAL",
+    "C"
+   ]
+  },
+  {
+   "order": 6,
+   "id": "D4-COS-DAC",
+   "run_name": "p4-d4-cos-dac",
+   "seed": 0,
+   "changes": {
+    "objective.preset": "DACL",
+    "objective.lambda_dac": 0.1,
+    "objective.dac_margin": 10.0,
+    "objective.dac_threshold": 0.0,
+    "objective.dac_target": "adaptive"
+   },
+   "config": "configs/p4-d4-cos-dac.yaml",
+   "config_file_sha256": "38977293403fad3caef677ebc7ddf5068576e67b2f6ca35edfabf0602877a91f",
+   "config_sha256": "e8974d9d53eed032cad37450577cb22f1e0b7b03878f8c7a71d6730a1413678c",
+   "compared_with": [
+    "INV-COS",
+    "B",
+    "D3-ADAPTIVE-DAC",
+    "H2-HAN-ADAPTED",
+    "INV-REAL",
+    "C"
+   ]
+  },
+  {
+   "order": 7,
+   "id": "D5-SHUFFLED-DAC",
+   "run_name": "p4-d5-shuffled-dac",
+   "seed": 0,
+   "changes": {
+    "objective.preset": "DACL",
+    "objective.lambda_inv": null,
+    "objective.inv_distance": null,
+    "objective.lambda_dac": 0.1,
+    "objective.dac_margin": 10.0,
+    "objective.dac_threshold": 0.0,
+    "objective.dac_target": "shuffled"
+   },
+   "config": "configs/p4-d5-shuffled-dac.yaml",
+   "config_file_sha256": "d3fd7f1f96b44fa8cadfd171f5598875dbcf341fb36b61424b4d5411548ef5b0",
+   "config_sha256": "c4ae0cf866287b0e8b9b22a1cd57c35715955616d0e6ce27e39c7a8796e5ab68",
+   "compared_with": [
+    "INV-COS",
+    "B"
+   ]
+  }
+ ]
+}

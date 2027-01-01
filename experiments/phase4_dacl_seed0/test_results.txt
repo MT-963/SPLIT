@@ -1,0 +1,9 @@
+Full test suite on the frozen design (m = 10), 2027-01-01, CPU, Python 3.13.18, six processes.
+334 passed, 7 skipped (GPU tests of test_phase4.py, run on the pod before training).
+
+SKIPPED [7] tests/test_phase4.py:406: needs a GPU
+75 passed, 7 skipped in 83.40s (0:01:23)
+81 passed in 69.77s (0:01:09)
+16 passed in 46.22s
+61 passed, 2 warnings in 30.04s
+12 passed in 3.84s

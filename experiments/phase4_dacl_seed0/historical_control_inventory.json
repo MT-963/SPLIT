@@ -1,0 +1,254 @@
+{
+ "B": {
+  "preset": "B",
+  "active_weights": {
+   "cls": 1.0
+  },
+  "seed": 0,
+  "config_sha256": "30ea62945d8adccc1949aea8a79cef0cc96905259ba1c92001bb21af95f9279d",
+  "splits_sha256": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+  "schedule_sha256": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+  "fold": "LOFO-F5-REDUCED-without-F3",
+  "train_parents": 182357,
+  "training_source_sha256": "793167ebe16c6c10c44f99d060d2da290ad68822f7e6af3fb850cfdf6ccdccdf",
+  "logs": "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-B-seed0",
+  "archived_evaluation": "f3_dev_probe-453717d7",
+  "files_sha256": {
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-B-seed0/calibration.json": "6cd4dbc892c6be8947f89090899d848e5ab657cc87b35703cbeded8a4a8fb86f",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-B-seed0/calibration_processed.json": "8ddb8682d74cf8753e30624c75d3f8be156f9ea916fc967fc29db0711d5b8def",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-B-seed0/config.json": "8c0b0926ecb59bf6317aa1ab8b7bd99441ac5b9ea2377fa6350c87caf60ae198",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-B-seed0/data_audit.json": "2ada4b7e0263b7042db4b1d4c5dfaaffd4ba80bdffc800497109fa0ca7d81c12",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-B-seed0/diagnostics.json": "1449a25bd994c40eab542d9adf7c7b68712461b484fd64ab47f1044588aeca21",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-B-seed0/last_eer.json": "68fcb33e7ce80006cc00e2329dc96edbe6002cdbf4c100be88218ccffd50e2da",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-B-seed0/metrics.jsonl": "cff6007a035c6d74a0fd1c12e2e3ef0b31d402fe8b71cf82202b53e471e831b3",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-B-seed0/report.json": "1f6097b24ae8441c1a795657825be656523dbf5014676d6cf906c81bb571e3d6",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-B-seed0/run.json": "fa7bf7bdaff5ac7249bb335ea97efc9c16537aade76f236e165faa39939985d2",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-B-seed0/summary-n5-p2.csv": "698ed32003cf4b1efc33c1fac3e06e5271be887a85c5b9063ebb56dd93be3e08",
+   "experiments/phase3_seed0/evaluation/B.best.json": "c6a6cfec8b4aae6b896602b0f2638b59d753e5b5490e972c94ab0466e8a55ff1",
+   "experiments/phase3_seed0/evaluation/B.best.noise.json": "80d6a7b10c6de2cbd4693d60f159e20ecaa723c79e316df67e7f0a1dc3c9b252",
+   "experiments/phase3_seed0/evaluation/B.last.json": "d39b1c7d88dee935343b3f7a9715298b99cb5092bbd5a387c6e99fe1374c5019",
+   "experiments/phase3_seed0/evaluation/B.last.noise.json": "d4486f169369a616aad3ceb2e91f4e1ef00d498b65945bca9959a9cf51f35509",
+   "experiments/phase3_seed0/diagnostics/B.best.json": "99bce8dc41c73be4798771b3580d4f09ff66606500163f2fb297409503f88a8e",
+   "experiments/phase3_seed0/diagnostics/B.last.json": "19a3146556345617038008400b1df7a0903ad3aa4d59e80d40041bd991bf4de5"
+  }
+ },
+ "C": {
+  "preset": "C",
+  "active_weights": {
+   "cls": 1.0,
+   "inv": 0.1,
+   "var": 0.001
+  },
+  "seed": 0,
+  "config_sha256": "a48a7a31150f17b5fcc28749d3bb7b9e32456e30d42e50cf26f53d5e98ccba91",
+  "splits_sha256": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+  "schedule_sha256": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+  "fold": "LOFO-F5-REDUCED-without-F3",
+  "train_parents": 182357,
+  "training_source_sha256": "793167ebe16c6c10c44f99d060d2da290ad68822f7e6af3fb850cfdf6ccdccdf",
+  "logs": "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-inv0.1-C-seed0",
+  "archived_evaluation": "f3_dev_probe-453717d7",
+  "files_sha256": {
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-inv0.1-C-seed0/calibration.json": "e0d986d294721d1101d427f544a401be2350b4b95bba0104cc4c68ebc6a8986e",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-inv0.1-C-seed0/calibration_processed.json": "1a0f3d63567fb2d8e7d57921fc1c4521db4610f5ec1bda9febe712068fefc9fc",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-inv0.1-C-seed0/config.json": "f3c149436d92e4b0b138d9a72c650127f4128566e5e964b5971167ede622205d",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-inv0.1-C-seed0/data_audit.json": "63da5071d0bccb78d7ff8b194c3d11a26f84a086e2de5b5849aa93b1f213f4c5",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-inv0.1-C-seed0/diagnostics.json": "67bcc3638842a24be3142ccf246457f566bac8861e062a263017dc247919c22e",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-inv0.1-C-seed0/last_eer.json": "b8fae06fece8c9bddd0a383b7acce0843f3f3e41eebed882a4a351efb5103fde",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-inv0.1-C-seed0/metrics.jsonl": "a40e72de243be15b62048f82bc536cdc60d1936577386dfe11aa2f7015bf83ac",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-inv0.1-C-seed0/report.json": "999e378e012f6a2bdebcebb20eb23b25149d905024eb7eeb0e9cb164eeb4f66f",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-inv0.1-C-seed0/run.json": "69e1261f834452a5c2d05f973bdf469b2772b898af6d15ac9279ba72913f27e9",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-inv0.1-C-seed0/summary-n5-p2-inv0.1.csv": "fa1810e0acdf9799ed1145bb3150a85ffffff654d0a289f8b1ba961d0e333a59",
+   "experiments/phase3_seed0/evaluation/C.best.json": "2b59c9279819099bf19ee620211307be2b543818aa100209282f2fc948e3bd05",
+   "experiments/phase3_seed0/evaluation/C.best.noise.json": "65c9a13964a90d5647a710e3f138b6125362af9ff2ad8a516a325319af60347d",
+   "experiments/phase3_seed0/evaluation/C.last.json": "81b068ce150c1c19e6997b39e9e30f052abfcc3bad9038129397fe7ffb734b45",
+   "experiments/phase3_seed0/evaluation/C.last.noise.json": "ee8b5d56dda2b4ec2c14ef47f567c8e0f71340aab501a6a54e37c3f236b8a176",
+   "experiments/phase3_seed0/diagnostics/C.best.json": "59b751981e6964b61d13f7704d5c13bc1fbfc17af2bfce0158490e9daf2704a5",
+   "experiments/phase3_seed0/diagnostics/C.last.json": "5cbd9611f77dcbc7af8323c5852101d210930707ce9ce6c22f0b341df26dc00c"
+  }
+ },
+ "E": {
+  "preset": "E",
+  "active_weights": {
+   "cls": 1.0,
+   "inv": 0.1,
+   "var": 0.001,
+   "proc": 1.0,
+   "orth": 1.0
+  },
+  "seed": 0,
+  "config_sha256": "d781a2a79fdca97165cb30267cea20d31611d60a982600f0f122e14c89f73ec2",
+  "splits_sha256": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+  "schedule_sha256": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+  "fold": "LOFO-F5-REDUCED-without-F3",
+  "train_parents": 182357,
+  "training_source_sha256": "793167ebe16c6c10c44f99d060d2da290ad68822f7e6af3fb850cfdf6ccdccdf",
+  "logs": "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-tap3nv0.1-E-seed0",
+  "archived_evaluation": "f3_dev_probe-453717d7",
+  "files_sha256": {
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-tap3nv0.1-E-seed0/calibration.json": "080d443e45656b1982684a47d661ef1c55705b563242aa53aba27981c572797e",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-tap3nv0.1-E-seed0/calibration_processed.json": "4843fe258132dccf85c226df3346b491c5ddf823343f97d79f8d6dfeb8086322",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-tap3nv0.1-E-seed0/config.json": "208e7068c3090372a5592f0b83b0b042645a79fac4067f1405fec67f92884a73",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-tap3nv0.1-E-seed0/data_audit.json": "20e9670ca8a83bf2718f975840cdbe8570497efd9ba790665676a4a80e89e8d7",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-tap3nv0.1-E-seed0/diagnostics.json": "50a2338b5ad7f4dd3d2a999ecc25dacb6026982dfcf737fe0b579125541bed25",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-tap3nv0.1-E-seed0/last_eer.json": "8c87de4976bf36ed563cd8843d680d9600b779aaf3807c54f8650523bd2fc04f",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-tap3nv0.1-E-seed0/metrics.jsonl": "831853eb3eb0d3bbe79fb18c44c4e3a65f9d5764df112ac548e545532d76b024",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-tap3nv0.1-E-seed0/report.json": "06257a5e3b324f2016d823039f7dc415f5e202b0a9e869c8d27bb2f11f5b12d4",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-tap3nv0.1-E-seed0/run.json": "b68500849ffa22c30cff73ec1134d13a86e31c1e2a1e19a1b07cb222e70043f7",
+   "experiments/2026-12-28_f3_pilot_seed0/full/n5-p2-tap3nv0.1-E-seed0/summary-n5-p2-tap3nv0.1.csv": "05ae6d4cf470eb433c51ee4934015ee511c3f24b4a48fcdcbb9c1412e4a878aa",
+   "experiments/phase3_seed0/evaluation/E.best.json": "e43aba3db915f3bfdf05bd3daf66e4577501e7132798cb3281edd2c35506c568",
+   "experiments/phase3_seed0/evaluation/E.best.noise.json": "3d3c3e23860b872e6c16e0f057072dca2bbccdda354e30cc8a5fcaf19d5fbf5e",
+   "experiments/phase3_seed0/evaluation/E.last.json": "a211ff4e33d10a1b89b448d33361a169053a85fb8324a1cc8c0641e2beb29a7e",
+   "experiments/phase3_seed0/diagnostics/E.best.json": "915974f2a2a1211b33ebe645c38b9f1a484aaa5bc2341ae4acb23684681c19b4",
+   "experiments/phase3_seed0/diagnostics/E.last.json": "0a5e624c4ade0f0a015b8832f7a79bb66dc186c2ff8f7db759c276c65bca7f1d"
+  }
+ },
+ "INV-MSE": {
+  "preset": "INV",
+  "active_weights": {
+   "cls": 1.0,
+   "inv": 0.1
+  },
+  "seed": 0,
+  "config_sha256": "bea51d8ab9ff50711edc307dd203810babfbda37f6c77c0659851a14871592b5",
+  "splits_sha256": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+  "schedule_sha256": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+  "fold": "LOFO-F5-REDUCED-without-F3",
+  "train_parents": 182357,
+  "training_source_sha256": "ec5a06460a8c69bea7359e641f899194c23bae40ac5fb9fbaa1d68c740b3f4c6",
+  "logs": "experiments/phase3_seed0/training_logs/INV-MSE",
+  "archived_evaluation": null,
+  "files_sha256": {
+   "experiments/phase3_seed0/training_logs/INV-MSE/calibration.json": "ee1995d35983ca950c755a051903865862bf707dacdef9aba7b629adab5e363f",
+   "experiments/phase3_seed0/training_logs/INV-MSE/config.json": "ad7c30aa4c1b35e9a75302bc893623eb36681428e5f804c3b82736bcb1cd358b",
+   "experiments/phase3_seed0/training_logs/INV-MSE/data_audit.json": "3cf7f28b55b5d92b80c78e4ddb55bbbed5189fd9921ce0a64361caaa8ff7bc05",
+   "experiments/phase3_seed0/training_logs/INV-MSE/metrics.jsonl": "1f749e8f806845c27a5b743dd0cb1f2df8654504a30b99400effdf2010be7063",
+   "experiments/phase3_seed0/training_logs/INV-MSE/run.json": "f60e9a8cb6a8ae9ede0f360b649c881f39e8d7f34480b089d93f721bd682aad5",
+   "experiments/phase3_seed0/evaluation/INV-MSE.best.json": "89b254c8fb90d49f1613536fac92e416dd3a95c40a440ca2a2a2591e80bcf027",
+   "experiments/phase3_seed0/evaluation/INV-MSE.best.noise.json": "88bd620979f69c6c2f41bcb4791514ef3b0110c125a055c5a5d6e2f01eb542f2",
+   "experiments/phase3_seed0/evaluation/INV-MSE.last.json": "d54c403cbf472a70091027d67a90df291f2a1ed4d8eb931c503533aafd44b454",
+   "experiments/phase3_seed0/evaluation/INV-MSE.last.noise.json": "5994c72e46aa2feedae03bc5919132acd728e946b0a41ccd6ee8b2e5fc282b3c",
+   "experiments/phase3_seed0/diagnostics/INV-MSE.best.json": "b81dfe95e67cc4e2b5fba8116afee936b8cb4d070c05fcb23b1075f660e29709",
+   "experiments/phase3_seed0/diagnostics/INV-MSE.last.json": "42ffd03be2da88b8eec04c2b5d978083040abc75dc4232220adeefe3f28fcbbb"
+  }
+ },
+ "INV-COS": {
+  "preset": "INV",
+  "active_weights": {
+   "cls": 1.0,
+   "inv": 0.1
+  },
+  "seed": 0,
+  "config_sha256": "7b744c0e6b20a5237641d76fa41feb981579980f5b2066974b447782436ca3aa",
+  "splits_sha256": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+  "schedule_sha256": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+  "fold": "LOFO-F5-REDUCED-without-F3",
+  "train_parents": 182357,
+  "training_source_sha256": "ec5a06460a8c69bea7359e641f899194c23bae40ac5fb9fbaa1d68c740b3f4c6",
+  "logs": "experiments/phase3_seed0/training_logs/INV-COS",
+  "archived_evaluation": null,
+  "files_sha256": {
+   "experiments/phase3_seed0/training_logs/INV-COS/calibration.json": "908ca39ed9719937fbe330ca70b15a20fefb050542ff89e2d7415cb71639bb68",
+   "experiments/phase3_seed0/training_logs/INV-COS/config.json": "334784ae67e02cc85286115e18015a38a6c5d5c7b56b23768213e05f5eca5062",
+   "experiments/phase3_seed0/training_logs/INV-COS/data_audit.json": "770c077b27350258185dcbbc8b7936608cb9036baea3f76be84aab32d2445cd4",
+   "experiments/phase3_seed0/training_logs/INV-COS/metrics.jsonl": "a7ac557605d72074b7f2694688f22a64a834c10d467f7bd08a0d493de0d7ca9a",
+   "experiments/phase3_seed0/training_logs/INV-COS/run.json": "4816b53834abe32c75be865ae37360decf78d06259cff7f07a0b744c4d43fcb2",
+   "experiments/phase3_seed0/evaluation/INV-COS.best.json": "45960ddaf1b485a12e1853902291b075b4de0b7a4dbfd2de73e06c88f8537715",
+   "experiments/phase3_seed0/evaluation/INV-COS.best.noise.json": "e4b527f079da1337f0c410f35b815aaf08b65953030359cd86d26d18e45a8655",
+   "experiments/phase3_seed0/evaluation/INV-COS.last.json": "d3e53b71a77f3597de38956206bfa2959fbadeba95d08555db66e0621e95e20f",
+   "experiments/phase3_seed0/evaluation/INV-COS.last.noise.json": "af80a9ca69e38d47b776ec4a4635465fd7924c870929025da0a672285983ed08",
+   "experiments/phase3_seed0/diagnostics/INV-COS.best.json": "74333616034257853c15ff9312a1f8848bcadec8f640da65b8812f9cf6f50f95",
+   "experiments/phase3_seed0/diagnostics/INV-COS.last.json": "3900154296d910d177aaf4d698a1324155c35650c0572a7a89fc6da09e9e00f7"
+  }
+ },
+ "INV-REAL": {
+  "preset": "INV",
+  "active_weights": {
+   "cls": 1.0,
+   "inv": 0.1
+  },
+  "seed": 0,
+  "config_sha256": "373ea53a7db6c797c225c37bda4dd2d3ba69697dd25093e921b951112743761f",
+  "splits_sha256": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+  "schedule_sha256": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+  "fold": "LOFO-F5-REDUCED-without-F3",
+  "train_parents": 182357,
+  "training_source_sha256": "ec5a06460a8c69bea7359e641f899194c23bae40ac5fb9fbaa1d68c740b3f4c6",
+  "logs": "experiments/phase3_seed0/training_logs/INV-REAL",
+  "archived_evaluation": null,
+  "files_sha256": {
+   "experiments/phase3_seed0/training_logs/INV-REAL/calibration.json": "9c415bec20f61ffe3977c837821f632d0397e27a4dafde56b8db102792130884",
+   "experiments/phase3_seed0/training_logs/INV-REAL/config.json": "50db29d1ff982375208ed6bc595ab3f5b43865e92fe95aa7476dab449a28cb65",
+   "experiments/phase3_seed0/training_logs/INV-REAL/data_audit.json": "cfd5072bc0a7f55a1d071f2bd0b1c27969d7f291b17f3f3d4ee2ae35fdc97a3b",
+   "experiments/phase3_seed0/training_logs/INV-REAL/metrics.jsonl": "d948bcb67e1f164f97cda7f73c93c35969b3a91de41234dd9416cb2e5e72cccf",
+   "experiments/phase3_seed0/training_logs/INV-REAL/run.json": "4a369cb1eab0667788bffbfd785188350735ca4a0b1d6acf34181913db4b95bb",
+   "experiments/phase3_seed0/evaluation/INV-REAL.best.json": "9bf8f827fc9b77df1c7855421d39ba29f47b6dbe4eead195a3eee1c2462f53c5",
+   "experiments/phase3_seed0/evaluation/INV-REAL.best.noise.json": "3f88237e2b710eb03d5ec35f40d3af743aa877685580e218d84c1a43257f4cf4",
+   "experiments/phase3_seed0/evaluation/INV-REAL.last.json": "db4a65f6622ad8b16fda42ac002ac479b8b9e7a15989afe279b20c80b92eee83",
+   "experiments/phase3_seed0/diagnostics/INV-REAL.best.json": "bc33e4742f25012f543d42ba051765f8cafcf32ef06963d8fdb39e2a717789d6",
+   "experiments/phase3_seed0/diagnostics/INV-REAL.last.json": "325ee2a8759f90dc014d65303a28d58143a097b00b882e0c23b1e2ec00aad3c8"
+  }
+ },
+ "INV-FAKE": {
+  "preset": "INV",
+  "active_weights": {
+   "cls": 1.0,
+   "inv": 0.1
+  },
+  "seed": 0,
+  "config_sha256": "a36907b23eb6ffbfa9e28daf2ae7b6b1273e69edfcf5002a639c9de4fa877cab",
+  "splits_sha256": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+  "schedule_sha256": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+  "fold": "LOFO-F5-REDUCED-without-F3",
+  "train_parents": 182357,
+  "training_source_sha256": "ec5a06460a8c69bea7359e641f899194c23bae40ac5fb9fbaa1d68c740b3f4c6",
+  "logs": "experiments/phase3_seed0/training_logs/INV-FAKE",
+  "archived_evaluation": null,
+  "files_sha256": {
+   "experiments/phase3_seed0/training_logs/INV-FAKE/calibration.json": "6fb3ee45c5f056dd6d409a6df08749ff3bc330891d7df1e743621e2bda06c50c",
+   "experiments/phase3_seed0/training_logs/INV-FAKE/config.json": "20878d18c64e5d9b7efc1bbe5f420c50546ce0fb6d3ca6ae13b9c41a3bcecf49",
+   "experiments/phase3_seed0/training_logs/INV-FAKE/data_audit.json": "20e9670ca8a83bf2718f975840cdbe8570497efd9ba790665676a4a80e89e8d7",
+   "experiments/phase3_seed0/training_logs/INV-FAKE/metrics.jsonl": "ab0a4866b517d2ec7ec8c66b549eb0f7df3a8ae8b04e7ff187454873e234ad35",
+   "experiments/phase3_seed0/training_logs/INV-FAKE/run.json": "c8e77acb9c75a974e5c1172c6f2a27cf9f87504784c184a55751c16660756513",
+   "experiments/phase3_seed0/evaluation/INV-FAKE.best.json": "1a9a392e67e446f26630a1ebe7c2895e77d1fbb43c057a1b034bfb6f33f9a62f",
+   "experiments/phase3_seed0/evaluation/INV-FAKE.best.noise.json": "fd8980513020e107596ea39d1348d05ca523e9cfbf826aefee171bb325c76918",
+   "experiments/phase3_seed0/evaluation/INV-FAKE.last.json": "17294cc84b28e431c0e3f4d48b457be07a7812386ae656748f6379520d54d7be",
+   "experiments/phase3_seed0/evaluation/INV-FAKE.last.noise.json": "190c0b25ef38daf9a29d33003b90909444e66df09476afe29629b5e7e733cce5",
+   "experiments/phase3_seed0/diagnostics/INV-FAKE.best.json": "441e7b42aa53aa92784bbc9c7a6f7058ac177df64544ca06e8b2a48eb0039e85",
+   "experiments/phase3_seed0/diagnostics/INV-FAKE.last.json": "19fc8af42604c4f431f9698176ec37d9e9a34432b1aae826bffe33902bc35d15"
+  }
+ },
+ "SPLIT-GRL": {
+  "preset": "E-ADV",
+  "active_weights": {
+   "cls": 1.0,
+   "inv": 0.1,
+   "var": 0.001,
+   "proc": 1.0,
+   "orth": 1.0,
+   "adv": 1.0
+  },
+  "seed": 0,
+  "config_sha256": "175ac092438166b69c7f9eba23e6706046f825288f48cee291eccfc1632451dc",
+  "splits_sha256": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+  "schedule_sha256": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+  "fold": "LOFO-F5-REDUCED-without-F3",
+  "train_parents": 182357,
+  "training_source_sha256": "ec5a06460a8c69bea7359e641f899194c23bae40ac5fb9fbaa1d68c740b3f4c6",
+  "logs": "experiments/phase3_seed0/training_logs/SPLIT-GRL",
+  "archived_evaluation": null,
+  "files_sha256": {
+   "experiments/phase3_seed0/training_logs/SPLIT-GRL/calibration.json": "19e51ade492482c32c6adbd726d116a6ea3b616cfd3a9800783d432d60c6a68d",
+   "experiments/phase3_seed0/training_logs/SPLIT-GRL/config.json": "f547b4408e98c5a97c4683cb1908ba7a30574483184d8087ee680eca02ef928a",
+   "experiments/phase3_seed0/training_logs/SPLIT-GRL/data_audit.json": "2ada4b7e0263b7042db4b1d4c5dfaaffd4ba80bdffc800497109fa0ca7d81c12",
+   "experiments/phase3_seed0/training_logs/SPLIT-GRL/metrics.jsonl": "da11dab8ef53eb8bf6cc611c8ad833603b14489a9321cc12259b9410511eac16",
+   "experiments/phase3_seed0/training_logs/SPLIT-GRL/run.json": "f318ea7459410efdac0b51cb821e6d3c20bc43264eac42f0fbbe565784ffc3f9",
+   "experiments/phase3_seed0/evaluation/SPLIT-GRL.best.json": "d5f21bfe5836367ae5aff5d0e5010c8e846b9549eef99d86a470be906fccddf4",
+   "experiments/phase3_seed0/evaluation/SPLIT-GRL.best.noise.json": "63414bbc28d64f8b51000185e667e8468be59fb78cb04d16536bdf8e11a5c56e",
+   "experiments/phase3_seed0/evaluation/SPLIT-GRL.last.json": "82a093535b0569289d9ae0ab837a14f7070efaf3eb72562a6f53ec84342b4035",
+   "experiments/phase3_seed0/evaluation/SPLIT-GRL.last.noise.json": "588de52d91c2fc7f750285caa7f08eb36b08b4ef410f1899c1f8cc270c69ad2f",
+   "experiments/phase3_seed0/diagnostics/SPLIT-GRL.best.json": "9f6e1206547708419453f20c26f6d425f1f20f388412a0abe48755af8485b844",
+   "experiments/phase3_seed0/diagnostics/SPLIT-GRL.last.json": "b233a63f401270ca70bcf782012d1a71b3099fcb79aae5953ec506c9df966730"
+  }
+ }
+}

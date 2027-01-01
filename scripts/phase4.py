@@ -37,7 +37,7 @@ HERE = ROOT / "experiments/phase4_dacl_seed0"
 PHASE3 = ROOT / "experiments/phase3_seed0"
 SOURCE = PHASE3 / "training_logs/INV-COS/config.json"       # every new configuration is this one plus the declared changes
 HISTORICAL = ("B", "C", "E", "INV-MSE", "INV-COS", "INV-REAL", "INV-FAKE", "SPLIT-GRL")
-MARGIN = 2.0                                                 # m of D2-D5
+MARGIN = 10.0                                                # m of D2-D5; the brief had 2, changed before training (protocol.md)
 BASE = {"objective.preset": "DACL", "objective.lambda_inv": None, "objective.inv_distance": None}
 DAC = {"objective.lambda_dac": 0.1, "objective.dac_margin": MARGIN, "objective.dac_threshold": 0.0}
 # id -> (run name, changed settings), in execution order

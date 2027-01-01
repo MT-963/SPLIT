@@ -25,7 +25,11 @@ s, s' are the raw logits of the original and the processed view, t = 2y - 1 (bon
 | 6 | D4-COS-DAC | D3 + 0.1 mean(1 - cos(z, z')) |
 | 7 | D5-SHUFFLED-DAC | D3 with the targets exchanged between eligible parents of one class |
 
-- **m = @M@**, tau_train = 0 for D2 to D5. @MWHY@
+- **m = 10**, tau_train = 0 for D2 to D5. **Changed from the brief, which had m = 2.** The user decided this on 2027-01-01, before any phase 4
+  training, after a measurement on stored dev_cal scores of the archived models (`margin_audit.md`), not on F5. At m = 2 the targets of D2 and D3
+  differ for 0.01 % of bona fide and 2 to 3 % of spoof pairs of B, so D2, D3 and D5 would be nearly the same run. At m = 10 they differ for almost every
+  correctly classified pair at update 1000 and for 0.2 % (bona fide) and 12 % (spoof) at update 6000. The price is a strong D2, see
+  `hypothesis_and_comparisons.md`. No other value was trained or will be.
 - Data: ASVspoof 5 Track 1, fold LOFO-F5-REDUCED-without-F3: trained on reference, F1, F2, F4; F5 held out; F3 omitted from training.
 - Seed 0, 6000 updates, 64 parents (32 + 32) per update, no early stopping, no search, no other runs. Same pretrained start, parent order,
   processing schedule and crops as the archived models; the trainer checks the hashes.
