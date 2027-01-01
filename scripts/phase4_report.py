@@ -228,18 +228,18 @@ def figures(out: Path, res: dict, rows: list[dict], logs: dict) -> None:
         save(fig, name)
 
     def scatter(name, kx, ky, lx, ly, title, equal=False):
-        fig, ax = plt.subplots(figsize=(5.6, 4.4))
+        fig, ax = plt.subplots(figsize=(6.4, 5.2))
         points = [(m, last[m][kx], last[m][ky]) for m in here if None not in (last[m][kx], last[m][ky])]
         for m, a, b in points:
             ax.plot(a, b, "o", color=COLOUR[group(m)], ms=7, mec="white", mew=1)
-        label_points(ax, points)
         if equal:
             top = max(max(a, b) for _, a, b in points) * 1.1
             ax.plot([0, top], [0, top], color=MUTED, lw=1, ls="--")
             ax.annotate("no transfer gap", (top * 0.72, top * 0.72), xytext=(4, -10), textcoords="offset points", fontsize=6.5, color=MUTED)
-        ax.set(xlabel=lx, ylabel=ly, xlim=(0, None), ylim=(0, None), title=title)
-        ax.margins(0.15)
+        ax.set(xlabel=lx, ylabel=ly, title=title, xlim=(0 if equal else 0.8 * min(p[1] for p in points), 1.25 * max(p[1] for p in points)),
+               ylim=(0 if equal else 0.8 * min(p[2] for p in points), 1.1 * max(p[2] for p in points)))
         fig.legend(handles=legend, loc="outside lower center", ncols=3)
+        label_points(ax, points)
         save(fig, name)
 
     # 1, 2, 13, 14: from the training logs
@@ -256,7 +256,7 @@ def figures(out: Path, res: dict, rows: list[dict], logs: dict) -> None:
             ax.set(title=m, yscale="log")
         fig.supxlabel("optimizer update")
         fig.supylabel("loss (running mean of 9 logged values; floor 1e-7)")
-        fig.legend(handles=[Line2D([], [], color=c, label=n) for c, n in terms.values()], loc="outside lower center", ncols=2)
+        fig.legend(handles=[Line2D([], [], color=c, label=n) for c, n in terms.values()], loc="outside upper right", ncols=2)
         save(fig, "01_training_losses")
         for name, key, title in (("13_reference_margin_saturation", "capped", f"originals with margin at or above the cap m = {MARGIN:g}"),
                                  ("14_active_penalty_fraction", "active", "pairs with an active margin penalty")):
@@ -269,13 +269,14 @@ def figures(out: Path, res: dict, rows: list[dict], logs: dict) -> None:
             fig.supxlabel("optimizer update")
             fig.supylabel("% of training pairs")
             fig.suptitle(title, x=0.01, ha="left", fontsize=9)
-            fig.legend(handles=[Line2D([], [], color=v, label=NAMES[c]) for c, v in CLASS.items()], loc="outside lower center", ncols=2)
+            fig.legend(handles=[Line2D([], [], color=v, label=NAMES[c]) for c, v in CLASS.items()], loc="outside upper right", ncols=2)
             save(fig, name)
     shown = [m for m in MODELS if m in select]
     fig, axes = grid(shown, cols=5, height=1.5, sharex=True, sharey=True)
     for ax, m in zip(axes, shown):
         ax.plot([r["update"] for r in select[m]], [100 * r["dev_select_mean_eer"] for r in select[m]], "-", color=COLOUR[group(m)], lw=1.4)
-        ax.set(title=m, ylim=(0, None))
+        ax.set(title=m)
+    axes[0].set_ylim(bottom=0)                                         # shared, and only after every panel is drawn
     fig.supxlabel("optimizer update")
     fig.supylabel("dev_select mean EER, reference + F1 + F2 (%)")
     save(fig, "02_development_eer")
@@ -306,7 +307,7 @@ def figures(out: Path, res: dict, rows: list[dict], logs: dict) -> None:
         fig.supxlabel("score (higher = spoof); line: T1" if kind == "score" else "signed margin at T1 (right of the line = correct)")
         fig.supylabel("% of the class per bin")
         fig.legend(handles=[Line2D([], [], color=CLASS[c], ls=l, label=f"{NAMES[c]}, {k}") for c in CLASS for k, l in (("reference", ":"), ("F5", "-"))],
-                   loc="outside lower center", ncols=4)
+                   loc="outside upper right", ncols=4)
         save(fig, name)
 
     pick = np.concatenate([np.random.default_rng(0).permutation(np.flatnonzero(y == c))[:1500] for c in (0, 1)])
@@ -320,7 +321,7 @@ def figures(out: Path, res: dict, rows: list[dict], logs: dict) -> None:
         ax.set(title=m, xlim=(low, high), ylim=(low, high))
     fig.supxlabel("score of the original (1,500 files per class); lines: T1")
     fig.supylabel("score of the same file with noise")
-    fig.legend(handles=[Line2D([], [], marker="o", ls="", color=CLASS[c], label=NAMES[c]) for c in CLASS], loc="outside lower center", ncols=2)
+    fig.legend(handles=[Line2D([], [], marker="o", ls="", color=CLASS[c], label=NAMES[c]) for c in CLASS], loc="outside upper right", ncols=2)
     save(fig, "07_paired_scores")
 
     groups = {m: dig(res, f"{m}.last", "noise") for m in here}
@@ -330,10 +331,11 @@ def figures(out: Path, res: dict, rows: list[dict], logs: dict) -> None:
     for ax, m in zip(axes, here):
         for c, v in colours.items():
             ax.plot(levels, [groups[m][f"{c} {db:g} dB"]["T1"]["dcf"] for db in levels], "o-", color=v, lw=1.4, ms=4)
-        ax.set(title=m, ylim=(0, None), xticks=levels)
+        ax.set(title=m, xticks=levels)
+    axes[0].set_ylim(bottom=0)
     fig.supxlabel("SNR (dB)")
     fig.supylabel("F5 DCF at T1")
-    fig.legend(handles=[Line2D([], [], color=v, marker="o", label=f"{c} noise") for c, v in colours.items()], loc="outside lower center", ncols=2)
+    fig.legend(handles=[Line2D([], [], color=v, marker="o", label=f"{c} noise") for c, v in colours.items()], loc="outside upper right", ncols=2)
     save(fig, "10_noise_severity")
 
     ticks = np.array([0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.6])
@@ -350,7 +352,7 @@ def figures(out: Path, res: dict, rows: list[dict], logs: dict) -> None:
     fig.supxlabel("F5 spoof acceptance rate (%)")
     fig.supylabel("F5 bona fide rejection rate (%)")
     fig.legend(handles=[Line2D([], [], color=c, label=n) for c, n in ((COLOUR["archived"], "B"), (COLOUR["INV-COS"], "INV-COS"), (COLOUR["phase 4"], "model of the panel"))],
-               loc="outside lower center", ncols=3)
+               loc="outside upper right", ncols=3)
     save(fig, "11_det_curves")
 
 
@@ -371,7 +373,7 @@ def label_points(ax, points) -> None:
     for m, a, b in sorted(points, key=lambda p: -p[2]):
         x0, y0 = ax.transData.transform((a, b))
         dy = 0
-        while any(abs(x0 - x) < 75 and abs(y0 + dy - yy) < 11 for x, yy in placed):
+        while any(abs(x0 - x) < 110 and abs(y0 + dy - yy) < 12 for x, yy in placed):
             dy -= 3
         placed.append((x0, y0 + dy))
         ax.annotate(m, (a, b), xytext=(8, dy * 72 / ax.figure.dpi - 2), textcoords="offset points", fontsize=6.5, color=INK,
