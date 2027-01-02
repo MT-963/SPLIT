@@ -1,0 +1,468 @@
+{
+ "checks": [
+  {
+   "check": "splits_sha256",
+   "expected": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+   "found": "847dccca153ca7e6598eb8d9bf35a831b0b14708175ed7e0646984c38643748d",
+   "ok": true
+  },
+  {
+   "check": "schedule_sha256",
+   "expected": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+   "found": "73865ff97b3dce4307450a1151344952f5c4f2d93ddd1e03939d49893610fbff",
+   "ok": true
+  },
+  {
+   "check": "fold",
+   "expected": "LOFO-F5-REDUCED-without-F3",
+   "found": "LOFO-F5-REDUCED-without-F3",
+   "ok": true
+  },
+  {
+   "check": "train_parents",
+   "expected": 182357,
+   "found": 182357,
+   "ok": true
+  },
+  {
+   "check": "plan_sha256",
+   "expected": "453717d739771ef1ba02bd7439f275735729b863d498b779dea524bf1d7aba93",
+   "found": "453717d739771ef1ba02bd7439f275735729b863d498b779dea524bf1d7aba93",
+   "ok": true
+  },
+  {
+   "check": "held-out family absent from training and selection",
+   "expected": [],
+   "found": [],
+   "ok": true
+  },
+  {
+   "check": "processing operators",
+   "expected": {
+    "metricganplus": {
+     "tools": [
+      "speechbrain 1.1.2 speechbrain/metricgan-plus-voicebank weights sha256=147bfb866bac8264603546e035bf283370e716ed2f4b7412d308d2bcee88304f"
+     ],
+     "parents": 222050,
+     "excluded_parents": 0
+    },
+    "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers"
+   },
+   "found": {
+    "metricganplus": {
+     "tools": [
+      "speechbrain 1.1.2 speechbrain/metricgan-plus-voicebank weights sha256=147bfb866bac8264603546e035bf283370e716ed2f4b7412d308d2bcee88304f"
+     ],
+     "parents": 222050,
+     "excluded_parents": 0
+    },
+    "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers"
+   },
+   "ok": true
+  },
+  {
+   "check": "trainable parameters of B",
+   "expected": {
+    "total": 94805723,
+    "trainable": 94805723
+   },
+   "found": {
+    "total": 94805723,
+    "trainable": 94805723
+   },
+   "ok": true
+  },
+  {
+   "check": "initial weights, parameter groups and learning rates of H1-PRED-KL equal those of B",
+   "expected": {
+    "initial_weights_sha256": "77c07879f4afb0b36d768a83a400fee176cb70643834f3dcbfbcc670a65d3dee",
+    "parameters": {
+     "total": 94805723,
+     "trainable": 94805723
+    },
+    "groups": [
+     [
+      "ssl",
+      1e-05,
+      94370944
+     ],
+     [
+      "other",
+      0.0001,
+      434779
+     ]
+    ],
+    "learning_rate_factors": [
+     0.0033333333333333335,
+     0.9938850570477857,
+     0.9938441702975689,
+     0.5,
+     6.85389178745055e-08
+    ]
+   },
+   "found": {
+    "initial_weights_sha256": "77c07879f4afb0b36d768a83a400fee176cb70643834f3dcbfbcc670a65d3dee",
+    "parameters": {
+     "total": 94805723,
+     "trainable": 94805723
+    },
+    "groups": [
+     [
+      "ssl",
+      1e-05,
+      94370944
+     ],
+     [
+      "other",
+      0.0001,
+      434779
+     ]
+    ],
+    "learning_rate_factors": [
+     0.0033333333333333335,
+     0.9938850570477857,
+     0.9938441702975689,
+     0.5,
+     6.85389178745055e-08
+    ]
+   },
+   "ok": true
+  },
+  {
+   "check": "initial weights, parameter groups and learning rates of H2-HAN-ADAPTED equal those of B",
+   "expected": {
+    "initial_weights_sha256": "77c07879f4afb0b36d768a83a400fee176cb70643834f3dcbfbcc670a65d3dee",
+    "parameters": {
+     "total": 94805723,
+     "trainable": 94805723
+    },
+    "groups": [
+     [
+      "ssl",
+      1e-05,
+      94370944
+     ],
+     [
+      "other",
+      0.0001,
+      434779
+     ]
+    ],
+    "learning_rate_factors": [
+     0.0033333333333333335,
+     0.9938850570477857,
+     0.9938441702975689,
+     0.5,
+     6.85389178745055e-08
+    ]
+   },
+   "found": {
+    "initial_weights_sha256": "77c07879f4afb0b36d768a83a400fee176cb70643834f3dcbfbcc670a65d3dee",
+    "parameters": {
+     "total": 94805723,
+     "trainable": 94805723
+    },
+    "groups": [
+     [
+      "ssl",
+      1e-05,
+      94370944
+     ],
+     [
+      "other",
+      0.0001,
+      434779
+     ]
+    ],
+    "learning_rate_factors": [
+     0.0033333333333333335,
+     0.9938850570477857,
+     0.9938441702975689,
+     0.5,
+     6.85389178745055e-08
+    ]
+   },
+   "ok": true
+  },
+  {
+   "check": "initial weights, parameter groups and learning rates of D1-DIRECTIONAL equal those of B",
+   "expected": {
+    "initial_weights_sha256": "77c07879f4afb0b36d768a83a400fee176cb70643834f3dcbfbcc670a65d3dee",
+    "parameters": {
+     "total": 94805723,
+     "trainable": 94805723
+    },
+    "groups": [
+     [
+      "ssl",
+      1e-05,
+      94370944
+     ],
+     [
+      "other",
+      0.0001,
+      434779
+     ]
+    ],
+    "learning_rate_factors": [
+     0.0033333333333333335,
+     0.9938850570477857,
+     0.9938441702975689,
+     0.5,
+     6.85389178745055e-08
+    ]
+   },
+   "found": {
+    "initial_weights_sha256": "77c07879f4afb0b36d768a83a400fee176cb70643834f3dcbfbcc670a65d3dee",
+    "parameters": {
+     "total": 94805723,
+     "trainable": 94805723
+    },
+    "groups": [
+     [
+      "ssl",
+      1e-05,
+      94370944
+     ],
+     [
+      "other",
+      0.0001,
+      434779
+     ]
+    ],
+    "learning_rate_factors": [
+     0.0033333333333333335,
+     0.9938850570477857,
+     0.9938441702975689,
+     0.5,
+     6.85389178745055e-08
+    ]
+   },
+   "ok": true
+  },
+  {
+   "check": "initial weights, parameter groups and learning rates of D2-FIXED-MARGIN equal those of B",
+   "expected": {
+    "initial_weights_sha256": "77c07879f4afb0b36d768a83a400fee176cb70643834f3dcbfbcc670a65d3dee",
+    "parameters": {
+     "total": 94805723,
+     "trainable": 94805723
+    },
+    "groups": [
+     [
+      "ssl",
+      1e-05,
+      94370944
+     ],
+     [
+      "other",
+      0.0001,
+      434779
+     ]
+    ],
+    "learning_rate_factors": [
+     0.0033333333333333335,
+     0.9938850570477857,
+     0.9938441702975689,
+     0.5,
+     6.85389178745055e-08
+    ]
+   },
+   "found": {
+    "initial_weights_sha256": "77c07879f4afb0b36d768a83a400fee176cb70643834f3dcbfbcc670a65d3dee",
+    "parameters": {
+     "total": 94805723,
+     "trainable": 94805723
+    },
+    "groups": [
+     [
+      "ssl",
+      1e-05,
+      94370944
+     ],
+     [
+      "other",
+      0.0001,
+      434779
+     ]
+    ],
+    "learning_rate_factors": [
+     0.0033333333333333335,
+     0.9938850570477857,
+     0.9938441702975689,
+     0.5,
+     6.85389178745055e-08
+    ]
+   },
+   "ok": true
+  },
+  {
+   "check": "initial weights, parameter groups and learning rates of D3-ADAPTIVE-DAC equal those of B",
+   "expected": {
+    "initial_weights_sha256": "77c07879f4afb0b36d768a83a400fee176cb70643834f3dcbfbcc670a65d3dee",
+    "parameters": {
+     "total": 94805723,
+     "trainable": 94805723
+    },
+    "groups": [
+     [
+      "ssl",
+      1e-05,
+      94370944
+     ],
+     [
+      "other",
+      0.0001,
+      434779
+     ]
+    ],
+    "learning_rate_factors": [
+     0.0033333333333333335,
+     0.9938850570477857,
+     0.9938441702975689,
+     0.5,
+     6.85389178745055e-08
+    ]
+   },
+   "found": {
+    "initial_weights_sha256": "77c07879f4afb0b36d768a83a400fee176cb70643834f3dcbfbcc670a65d3dee",
+    "parameters": {
+     "total": 94805723,
+     "trainable": 94805723
+    },
+    "groups": [
+     [
+      "ssl",
+      1e-05,
+      94370944
+     ],
+     [
+      "other",
+      0.0001,
+      434779
+     ]
+    ],
+    "learning_rate_factors": [
+     0.0033333333333333335,
+     0.9938850570477857,
+     0.9938441702975689,
+     0.5,
+     6.85389178745055e-08
+    ]
+   },
+   "ok": true
+  },
+  {
+   "check": "initial weights, parameter groups and learning rates of D4-COS-DAC equal those of B",
+   "expected": {
+    "initial_weights_sha256": "77c07879f4afb0b36d768a83a400fee176cb70643834f3dcbfbcc670a65d3dee",
+    "parameters": {
+     "total": 94805723,
+     "trainable": 94805723
+    },
+    "groups": [
+     [
+      "ssl",
+      1e-05,
+      94370944
+     ],
+     [
+      "other",
+      0.0001,
+      434779
+     ]
+    ],
+    "learning_rate_factors": [
+     0.0033333333333333335,
+     0.9938850570477857,
+     0.9938441702975689,
+     0.5,
+     6.85389178745055e-08
+    ]
+   },
+   "found": {
+    "initial_weights_sha256": "77c07879f4afb0b36d768a83a400fee176cb70643834f3dcbfbcc670a65d3dee",
+    "parameters": {
+     "total": 94805723,
+     "trainable": 94805723
+    },
+    "groups": [
+     [
+      "ssl",
+      1e-05,
+      94370944
+     ],
+     [
+      "other",
+      0.0001,
+      434779
+     ]
+    ],
+    "learning_rate_factors": [
+     0.0033333333333333335,
+     0.9938850570477857,
+     0.9938441702975689,
+     0.5,
+     6.85389178745055e-08
+    ]
+   },
+   "ok": true
+  },
+  {
+   "check": "initial weights, parameter groups and learning rates of D5-SHUFFLED-DAC equal those of B",
+   "expected": {
+    "initial_weights_sha256": "77c07879f4afb0b36d768a83a400fee176cb70643834f3dcbfbcc670a65d3dee",
+    "parameters": {
+     "total": 94805723,
+     "trainable": 94805723
+    },
+    "groups": [
+     [
+      "ssl",
+      1e-05,
+      94370944
+     ],
+     [
+      "other",
+      0.0001,
+      434779
+     ]
+    ],
+    "learning_rate_factors": [
+     0.0033333333333333335,
+     0.9938850570477857,
+     0.9938441702975689,
+     0.5,
+     6.85389178745055e-08
+    ]
+   },
+   "found": {
+    "initial_weights_sha256": "77c07879f4afb0b36d768a83a400fee176cb70643834f3dcbfbcc670a65d3dee",
+    "parameters": {
+     "total": 94805723,
+     "trainable": 94805723
+    },
+    "groups": [
+     [
+      "ssl",
+      1e-05,
+      94370944
+     ],
+     [
+      "other",
+      0.0001,
+      434779
+     ]
+    ],
+    "learning_rate_factors": [
+     0.0033333333333333335,
+     0.9938850570477857,
+     0.9938441702975689,
+     0.5,
+     6.85389178745055e-08
+    ]
+   },
+   "ok": true
+  }
+ ]
+}

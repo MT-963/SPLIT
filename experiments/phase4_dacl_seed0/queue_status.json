@@ -1,0 +1,108 @@
+{
+ "written_utc": "2027-01-02T09:45:54Z",
+ "experiments": [
+  {
+   "order": 1,
+   "id": "H1-PRED-KL",
+   "state": "finished",
+   "update": 6000,
+   "starts": [
+    "2027-01-01T12:07:03Z"
+   ],
+   "run": "p4-h1-pred-kl-DACL-LOFO-F5-REDUCED-without-F3-s0-20270101T120727-b8b1c4",
+   "hours": 2.66,
+   "seconds_per_update": 1.1100000000000363,
+   "ended": "2027-01-01T14:46:55Z",
+   "skipped_updates": 0
+  },
+  {
+   "order": 2,
+   "id": "H2-HAN-ADAPTED",
+   "state": "finished",
+   "update": 6000,
+   "starts": [
+    "2027-01-01T14:46:56Z"
+   ],
+   "run": "p4-h2-han-adapted-DACL-LOFO-F5-REDUCED-without-F3-s0-20270101T144719-fc1318",
+   "hours": 2.67,
+   "seconds_per_update": 1.1130000000000109,
+   "ended": "2027-01-01T17:26:53Z",
+   "skipped_updates": 0
+  },
+  {
+   "order": 3,
+   "id": "D1-DIRECTIONAL",
+   "state": "finished",
+   "update": 6000,
+   "starts": [
+    "2027-01-01T17:26:54Z"
+   ],
+   "run": "p4-d1-directional-DACL-LOFO-F5-REDUCED-without-F3-s0-20270101T172716-9cabbf",
+   "hours": 2.64,
+   "seconds_per_update": 1.0875,
+   "ended": "2027-01-01T20:05:06Z",
+   "skipped_updates": 0
+  },
+  {
+   "order": 4,
+   "id": "D2-FIXED-MARGIN",
+   "state": "finished",
+   "update": 6000,
+   "starts": [
+    "2027-01-01T20:05:07Z"
+   ],
+   "run": "p4-d2-fixed-margin-DACL-LOFO-F5-REDUCED-without-F3-s0-20270101T200529-09ace8",
+   "hours": 2.67,
+   "seconds_per_update": 1.1175000000000181,
+   "ended": "2027-01-01T22:45:31Z",
+   "skipped_updates": 0
+  },
+  {
+   "order": 5,
+   "id": "D3-ADAPTIVE-DAC",
+   "state": "finished",
+   "update": 6000,
+   "starts": [
+    "2027-01-01T22:45:33Z"
+   ],
+   "run": "p4-d3-adaptive-dac-DACL-LOFO-F5-REDUCED-without-F3-s0-20270101T224556-120ba2",
+   "hours": 2.7,
+   "seconds_per_update": 1.1074999999999817,
+   "ended": "2027-01-02T01:27:44Z",
+   "skipped_updates": 0
+  },
+  {
+   "order": 6,
+   "id": "D4-COS-DAC",
+   "state": "finished",
+   "update": 6000,
+   "starts": [
+    "2027-01-02T01:27:45Z"
+   ],
+   "run": "p4-d4-cos-dac-DACL-LOFO-F5-REDUCED-without-F3-s0-20270102T012808-8a8ab8",
+   "hours": 2.68,
+   "seconds_per_update": 1.1020000000000436,
+   "ended": "2027-01-02T04:08:39Z",
+   "skipped_updates": 0
+  },
+  {
+   "order": 7,
+   "id": "D5-SHUFFLED-DAC",
+   "state": "finished",
+   "update": 6000,
+   "starts": [
+    "2027-01-02T04:08:41Z"
+   ],
+   "run": "p4-d5-shuffled-dac-DACL-LOFO-F5-REDUCED-without-F3-s0-20270102T040904-f76d99",
+   "hours": 2.68,
+   "seconds_per_update": 1.1190000000000508,
+   "ended": "2027-01-02T06:49:17Z",
+   "skipped_updates": 0
+  }
+ ],
+ "last_event": {
+  "utc": "2027-01-02T09:45:51Z",
+  "event": "evaluated",
+  "hours": 21.98
+ }
+}

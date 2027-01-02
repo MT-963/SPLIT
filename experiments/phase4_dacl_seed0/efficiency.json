@@ -1,0 +1,122 @@
+{
+ "B": {
+  "trainable_parameters": 94805723,
+  "peak_memory_gb": null,
+  "training_hours": 2.619380555555556,
+  "seconds_per_update": 1.122499999999991,
+  "clip_share_logged_updates": 0.08970099667774087,
+  "clip_share_all_updates": null
+ },
+ "C": {
+  "trainable_parameters": 94805723,
+  "peak_memory_gb": null,
+  "training_hours": 2.63695,
+  "seconds_per_update": 1.1269999999999982,
+  "clip_share_logged_updates": 0.09302325581395349,
+  "clip_share_all_updates": null
+ },
+ "E": {
+  "trainable_parameters": 97218943,
+  "peak_memory_gb": null,
+  "training_hours": 2.6428416666666665,
+  "seconds_per_update": 1.130499999999995,
+  "clip_share_logged_updates": 0.08637873754152824,
+  "clip_share_all_updates": null
+ },
+ "INV-MSE": {
+  "trainable_parameters": 94805723,
+  "peak_memory_gb": 15.477387776,
+  "training_hours": 2.5793472222222222,
+  "seconds_per_update": 1.109999999999991,
+  "clip_share_logged_updates": 0.0664451827242525,
+  "clip_share_all_updates": 0.08833333333333333
+ },
+ "INV-COS": {
+  "trainable_parameters": 94805723,
+  "peak_memory_gb": 15.477387776,
+  "training_hours": 2.609097222222222,
+  "seconds_per_update": 1.1164999999999963,
+  "clip_share_logged_updates": 0.09302325581395349,
+  "clip_share_all_updates": 0.08766666666666667
+ },
+ "INV-REAL": {
+  "trainable_parameters": 94805723,
+  "peak_memory_gb": 15.477387776,
+  "training_hours": 2.5985972222222222,
+  "seconds_per_update": 1.11099999999999,
+  "clip_share_logged_updates": 0.08970099667774087,
+  "clip_share_all_updates": 0.08316666666666667
+ },
+ "INV-FAKE": {
+  "trainable_parameters": 94805723,
+  "peak_memory_gb": 15.477387776,
+  "training_hours": 2.6057083333333333,
+  "seconds_per_update": 1.1145000000000436,
+  "clip_share_logged_updates": 0.07641196013289037,
+  "clip_share_all_updates": 0.087
+ },
+ "SPLIT-GRL": {
+  "trainable_parameters": 97221120,
+  "peak_memory_gb": 15.526766592,
+  "training_hours": 2.6234972222222224,
+  "seconds_per_update": 1.125,
+  "clip_share_logged_updates": 0.10631229235880399,
+  "clip_share_all_updates": 0.1185
+ },
+ "H1-PRED-KL": {
+  "trainable_parameters": 94805723,
+  "peak_memory_gb": 15.477386752,
+  "training_hours": 2.548611111111111,
+  "seconds_per_update": 1.1105000000000018,
+  "clip_share_logged_updates": 0.10299003322259136,
+  "clip_share_all_updates": 0.10466666666666667
+ },
+ "H2-HAN-ADAPTED": {
+  "trainable_parameters": 94805723,
+  "peak_memory_gb": 15.477387776,
+  "training_hours": 2.5546611111111113,
+  "seconds_per_update": 1.1114999999999782,
+  "clip_share_logged_updates": 0.10631229235880399,
+  "clip_share_all_updates": 0.10166666666666667
+ },
+ "D1-DIRECTIONAL": {
+  "trainable_parameters": 94805723,
+  "peak_memory_gb": 15.477386752,
+  "training_hours": 2.5223555555555555,
+  "seconds_per_update": 1.088000000000011,
+  "clip_share_logged_updates": 0.9401993355481728,
+  "clip_share_all_updates": 0.9325
+ },
+ "D2-FIXED-MARGIN": {
+  "trainable_parameters": 94805723,
+  "peak_memory_gb": 15.477386752,
+  "training_hours": 2.5599777777777777,
+  "seconds_per_update": 1.1099999999999455,
+  "clip_share_logged_updates": 0.12956810631229235,
+  "clip_share_all_updates": 0.124
+ },
+ "D3-ADAPTIVE-DAC": {
+  "trainable_parameters": 94805723,
+  "peak_memory_gb": 15.477386752,
+  "training_hours": 2.5895805555555556,
+  "seconds_per_update": 1.1130000000000109,
+  "clip_share_logged_updates": 0.10631229235880399,
+  "clip_share_all_updates": 0.11133333333333334
+ },
+ "D4-COS-DAC": {
+  "trainable_parameters": 94805723,
+  "peak_memory_gb": 15.4773888,
+  "training_hours": 2.5712055555555557,
+  "seconds_per_update": 1.1079999999999928,
+  "clip_share_logged_updates": 0.09302325581395349,
+  "clip_share_all_updates": 0.1095
+ },
+ "D5-SHUFFLED-DAC": {
+  "trainable_parameters": 94805723,
+  "peak_memory_gb": 15.477386752,
+  "training_hours": 2.5645444444444445,
+  "seconds_per_update": 1.115000000000009,
+  "clip_share_logged_updates": 0.10631229235880399,
+  "clip_share_all_updates": 0.10833333333333334
+ }
+}

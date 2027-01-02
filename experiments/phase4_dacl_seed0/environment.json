@@ -1,0 +1,16 @@
+{
+ "python": "3.12.3",
+ "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+ "packages": {
+  "torch": "2.8.0+cu129",
+  "transformers": "5.27.1",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "soundfile": "0.14.0",
+  "PyYAML": "6.0.5"
+ },
+ "cuda": "12.9",
+ "gpu": "NVIDIA RTX A5000",
+ "differences_from_INV-COS": {},
+ "free_container_disk_gb": 50.1
+}
